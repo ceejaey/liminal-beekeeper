@@ -20,7 +20,7 @@ public class IssueTableModel extends GenericModel<Issue> {
 
     @Override
     protected void defineColumns() {
-        this.addColumn("Key", String.class, issue -> issue.toString());
+        this.addColumn("Key", String.class, issue -> issue.getKey());
         this.addColumn("Summary", String.class, issue -> issue.getFields().getSummary());
         this.addColumn("Status", IssueStatus.class, issue -> issue.getFields().getStatus());
         this.addColumn("Assignee", Object.class, issue -> issue.getFields().getAssignee());
