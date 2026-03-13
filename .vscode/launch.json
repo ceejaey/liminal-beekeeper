@@ -1,0 +1,35 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Current File",
+            "request": "launch",ßß
+            "mainClass": "${file}"
+        },
+        {
+            "type": "java",
+            "name": "Main",
+            "request": "launch",
+            "mainClass": "uk.co.aduffy.vibeless.liminalbeekeeper.Main",
+            "projectName": "liminal-beekeeper"
+        },
+        {
+            "type": "java",
+            "name": "ProjectLister",
+            "request": "launch",
+            "mainClass": "uk.co.aduffy.vibeless.liminalbeekeeper.ProjectLister",
+            "projectName": "liminal-beekeeper"
+        },
+        {
+            "type": "java",
+            "name": "JiraBoard",
+            "request": "launch",
+            "mainClass": "uk.co.aduffy.vibeless.liminalbeekeeper.service.atlassian.jira.JiraBoard",
+            "projectName": "liminal-beekeeper"
+        }
+    ]
+}
