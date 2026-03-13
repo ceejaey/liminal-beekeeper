@@ -124,7 +124,9 @@ public class ApplicationView extends JComponent {
 
     private JComponent createResultArea() {
         JTable jTable = new JTable(issueModel);
-        GanttView ganttView = new GanttView(SearchResultManager.getInstance().getDatedItems());
+        // GanttView ganttView = new GanttView(SearchResultManager.getInstance().getDatedItems());
+        GanttRenderer ganttView = new GanttRenderer(SearchResultManager.getInstance().getDatedItems());
+
 
         JSplitPane resultPanel = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
         JScrollPane jScrollPane = new JScrollPane(ganttView);
