@@ -1,0 +1,47 @@
+---
+description: Swing UI only; JavaFX collections/utilities only
+alwaysApply: true
+---
+
+# Swing-only UI
+
+## UI (required)
+
+- All windows, panels, dialogs, menus, tables, trees, and custom painting must use **Java Swing** (`javax.swing`, `java.awt`) and related Swing APIs.
+- New UI code belongs under **`ui/swing/`**.
+- Launch UI on the **EDT** (`SwingUtilities.invokeLater` / `invokeAndWait`).
+
+## JavaFX (restricted)
+
+JavaFX is on the classpath for data structures and utilities only — **not for UI**.
+
+**Allowed**
+
+- `javafx.collections` (e.g. `ObservableList`, `FXCollections`, `ListChangeListener`)
+- `javafx.beans` for property/listener utilities when needed
+
+**Forbidden**
+
+- `javafx.application`, `javafx.stage`, `javafx.scene`, `javafx.control`, `javafx.fxml`
+- `JFXPanel`, `Application.launch`, Scene/Stage/Node types, FXML loaders, JavaFX control CSS
+
+## Examples
+
+```java
+// Good — Swing UI
+import javax.swing.JPanel;
+import javax.swing.JTable;
+
+// Good — JavaFX collections only
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+
+// Bad — JavaFX UI
+import javafx.scene.control.Button;
+import javafx.application.Application;
+```
+
+## Agent behavior
+
+- Default to Swing components (`JPanel`, `JTable`, `JScrollPane`, custom `JComponent` painters).
+- Do not introduce JavaFX controls or scenes even if `javafx-controls` / `javafx-fxml` are on the classpath.

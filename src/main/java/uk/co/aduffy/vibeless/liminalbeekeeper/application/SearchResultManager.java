@@ -18,7 +18,6 @@ import uk.co.aduffy.vibeless.liminalbeekeeper.domain.ScheduledItem;
 import uk.co.aduffy.vibeless.liminalbeekeeper.service.atlassian.jira.AtlassianService;
 import uk.co.aduffy.vibeless.liminalbeekeeper.service.atlassian.jira.IssueService;
 import uk.co.aduffy.vibeless.liminalbeekeeper.util.HashUtil;
-import uk.co.aduffy.vibeless.liminalbeekeeper.util.ObjectLoader;
 import uk.co.aduffy.vibeless.liminalbeekeeper.util.comparator.GenericComparator;
 import uk.co.aduffy.vibeless.liminalbeekeeper.util.comparator.NullSafeComparator;
 
@@ -43,82 +42,82 @@ public class SearchResultManager {
 
     }
 
-    public void search(String jql) {
-        this.issues.clear();
-        this.datedItems.clear();
+    /**
+     * Loads and builds search results without updating observable lists.
+     * Safe to call from a background thread.
+     */
+    public SearchResults fetchSearchResults(String jql) throws Exception {
+        String cacheKey = "search_" + HashUtil.hash(jql);
+        IssueSearchResults searchResults = null;
+        if (CacheManager.getInstance().exists(cacheKey)) {
+            LoggerFactory.getLogger(SearchResultManager.class).debug("Using cached search results: {}", cacheKey);
+            searchResults = CacheManager.getInstance().get(cacheKey, IssueSearchResults.class);
+        }
 
-        try {
-            String cacheKey = "search_" + HashUtil.hash(jql);
-            IssueSearchResults searchResults = null;
-            if (CacheManager.getInstance().exists(cacheKey)) {
-                System.out.println("Cache Results stored locally: " + cacheKey);
-                searchResults = CacheManager.getInstance().get(cacheKey, IssueSearchResults.class);
-            }
+        if (searchResults == null) {
+            searchResults = AtlassianService.getInstance().getIssueSearch().search(jql);
+            CacheManager.getInstance().cache(cacheKey, searchResults);
+        }
 
-            if (searchResults == null) {
-                searchResults = AtlassianService.getInstance().getIssueSearch().search(jql);
-                CacheManager.getInstance().cache(cacheKey, searchResults);
-            }
+        this.lastSearchResults = searchResults;
+        //TODO: A2D: add pagination lookup
 
-            this.lastSearchResults = searchResults;
-            //TODO: A2D: add pagination lookup
+        List<ScheduleGroup<Issue>> dated = new ArrayList<>();
+        for (Issue i : searchResults.getIssues()) {
 
-            List<ScheduleGroup<Issue>> dated = new ArrayList<>();
-            for (Issue i: searchResults.getIssues()) {
+            ScheduleGroup<Issue> scheduleGroup = new ScheduleGroup<>();
+            scheduleGroup.setTitle(i.getKey());
+            scheduleGroup.setItems(new ArrayList<>());
+            scheduleGroup.setData(i);
 
-                ScheduleGroup<Issue> scheduleGroup = new ScheduleGroup<>();
-                scheduleGroup.setTitle(i.getKey());
-                scheduleGroup.setItems(new ArrayList<>());
-                scheduleGroup.setData(i);
+            Issue issue = IssueService.fetchIssueHistory(i.getKey());
+            List<ChangeLog> histories = issue.getChangelog().getHistories();
+            histories.sort(new NullSafeComparator<ChangeLog>(false) {
+                private GenericComparator gc = new GenericComparator();
 
+                @Override
+                public int safeCompare(ChangeLog o1, ChangeLog o2) {
+                    return gc.compare(o1.getCreated(), o2.getCreated());
+                }
+            });
+            Date lastDate = issue.getFields().getCreated();
+            String nextState = initialState;
 
-                Issue issue = IssueService.fetchIssueHistory(i.getKey());
-                System.out.println("Details for: " + issue.getKey());
-                List<ChangeLog> histories = issue.getChangelog().getHistories();
-                histories.sort(new NullSafeComparator<ChangeLog>(false){
-                    private GenericComparator gc = new GenericComparator();
-                    
-                    @Override
-                    public int safeCompare(ChangeLog o1, ChangeLog o2) {
-                        return gc.compare(o1.getCreated(), o2.getCreated());
-                    }                    
-                });
-                Date lastDate = issue.getFields().getCreated();
-                String nextState = initialState;
+            for (ChangeLog row : histories) {
+                List<ChangeLogItem> items = row.getItems();
+                for (ChangeLogItem ci : items) {
+                    if ("status".equals(ci.getField())) {
+                        ScheduledItem item = new ScheduledItem();
+                        item.setTitle(ci.getFromString());
+                        item.setRange(new Range<>(lastDate, row.getCreated()));
+                        scheduleGroup.getItems().add(item);
 
-                for (ChangeLog row: histories) {
-                    List<ChangeLogItem> items = row.getItems();
-                    for (ChangeLogItem ci: items) {
-                        if ("status".equals(ci.getField())) {
-                            // System.out.println(">> " + row.getCreated());
-                            // System.out.println(">>>> " + ci.getField() + ": " + ci.getFromString() + " > " + ci.getToString());
-
-                            ScheduledItem item = new ScheduledItem();
-                            item.setTitle(ci.getFromString());
-                            item.setRange(new Range<>(lastDate, row.getCreated()));
-                            scheduleGroup.getItems().add(item);
-
-                            lastDate = row.getCreated();
-                            nextState = ci.getToString();
-                        }
+                        lastDate = row.getCreated();
+                        nextState = ci.getToString();
                     }
                 }
-                //Add in the final status item which ends on teh current time
-                ScheduledItem item = new ScheduledItem();
-                item.setTitle(nextState);
-                item.setRange(new Range<>(lastDate, new Date()));
-                scheduleGroup.getItems().add(item);
-
-
-
-                dated.add(scheduleGroup);
             }
-            
-            this.issues.addAll(searchResults.getIssues());
-            this.datedItems.addAll(dated);
-        } catch (Exception ex) {
-            ex.printStackTrace();
+            ScheduledItem item = new ScheduledItem();
+            item.setTitle(nextState);
+            item.setRange(new Range<>(lastDate, new Date()));
+            scheduleGroup.getItems().add(item);
+
+            dated.add(scheduleGroup);
         }
+
+        return new SearchResults(searchResults.getIssues(), dated);
+    }
+
+    /**
+     * Publishes fetched results to the shared observable lists. Must run on the Swing EDT.
+     */
+    public void applyResults(SearchResults results) {
+        this.issues.setAll(results.getIssues());
+        this.datedItems.setAll(results.getScheduleGroups());
+    }
+
+    public void search(String jql) throws Exception {
+        applyResults(fetchSearchResults(jql));
     }
 
 

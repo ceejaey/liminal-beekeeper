@@ -9,6 +9,7 @@ public class ApplicationConfiguration {
 	private IssueGrouping issueGroupingMode = IssueGrouping.NONE;
 	private String outputFile;
 	private String projectFocus;
+	private Integer defaultBoardId;
 	private boolean singleProject = true;
 	private String dateFormat = ParseUtil.DATE_TIME_FORMAT;
 
@@ -29,6 +30,14 @@ public class ApplicationConfiguration {
 
 	public void setProjectFocus(String projectFocus) {
 		this.projectFocus = projectFocus;
+	}
+
+	public Integer getDefaultBoardId() {
+		return defaultBoardId;
+	}
+
+	public void setDefaultBoardId(Integer defaultBoardId) {
+		this.defaultBoardId = defaultBoardId;
 	}
 
 	public IssueGrouping getIssueGroupingMode() {

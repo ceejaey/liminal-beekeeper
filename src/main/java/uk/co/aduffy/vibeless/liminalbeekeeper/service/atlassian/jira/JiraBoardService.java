@@ -12,8 +12,10 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 
+import net.atlassian.jira.api.model.Board;
 import net.atlassian.jira.api.model.Sprint;
 import net.atlassian.jira.api.model.SprintState;
+import net.atlassian.jira.api.model.response.BoardListResponse;
 import net.atlassian.jira.api.model.response.SprintBoardResponse;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.ApplicationProperties;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.JiraConfiguration;
@@ -25,6 +27,47 @@ public class JiraBoardService {
 
     public JiraBoardService(JiraConfiguration config) {
         this.config = config;
+    }
+
+    /**
+     * Fetches all agile boards, optionally filtered by project key from configuration.
+     */
+    public List<Board> getAllBoards() throws JsonParseException, JsonMappingException, IOException {
+        List<Board> allBoards = new ArrayList<>();
+        Gson g = new GsonBuilder().create();
+
+        String projectFocus = ApplicationProperties.CONFIG.getProjectFocus();
+        int startAt = 0;
+        boolean isLast = false;
+
+        while (!isLast) {
+            StringBuilder url = new StringBuilder(config.getBaseUrl())
+                    .append("/rest/agile/1.0/board?startAt=").append(startAt)
+                    .append("&maxResults=100");
+            if (projectFocus != null && !projectFocus.isBlank()) {
+                url.append("&projectKeyOrId=").append(projectFocus.trim());
+            }
+
+            HttpURLConnection response = new HTTPClient(ApplicationProperties.CONFIG.getJira()).getConnection(url.toString());
+            if (HttpURLConnection.HTTP_OK == response.getResponseCode()) {
+                StringBuilder responseBody = new StringBuilder();
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(response.getInputStream()))) {
+                    String line;
+                    while ((line = br.readLine()) != null) {
+                        responseBody.append(line);
+                    }
+                }
+                BoardListResponse boardResponse = g.fromJson(responseBody.toString(), BoardListResponse.class);
+                if (boardResponse.getValues() != null) {
+                    allBoards.addAll(boardResponse.getValues());
+                }
+                startAt += boardResponse.getMaxResults();
+                isLast = boardResponse.isLast();
+            } else {
+                throw new IOException("Failed to fetch boards: " + response.getResponseMessage());
+            }
+        }
+        return allBoards;
     }
 
     /**

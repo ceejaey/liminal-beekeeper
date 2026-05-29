@@ -17,8 +17,11 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import javax.imageio.ImageIO;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JComponent;
@@ -53,6 +56,9 @@ public class GanttRenderer extends JComponent {
 	int labelWidth = 0;
 
     int dayWidth = 100;
+    private int selectedRowIndex = -1;
+    private Consumer<Issue> issueSelectionListener;
+    private GanttContentPane contentPane;
 
     private static Range<Date> defaultDateBounds() {
         return DateRangeUtil.getWeekRangeForWeek(new Date());
@@ -76,14 +82,28 @@ public class GanttRenderer extends JComponent {
 			e.printStackTrace();
 		}
 
-        GanttContentPane contentPane = new GanttContentPane();
-        this.data.addListener(new ListChangeListener<ScheduleGroup<Issue>>() {
+        this.contentPane = new GanttContentPane();
+		this.data.addListener(new ListChangeListener<ScheduleGroup<Issue>>() {
             @Override
             public void onChanged(ListChangeListener.Change<? extends ScheduleGroup<Issue>> c) {
+                if (selectedRowIndex >= data.size()) {
+                    selectedRowIndex = -1;
+                }
                 contentPane.setExents();
                 recalcalculateLabels();
+                contentPane.repaint();
                 GanttRenderer.this.invalidate();
                 GanttRenderer.this.revalidate();
+            }
+        });
+
+        this.contentPane.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int row = rowIndexAtY(e.getY());
+                if (row >= 0 && row < data.size()) {
+                    selectRow(row, true);
+                }
             }
         });
 
@@ -115,6 +135,44 @@ public class GanttRenderer extends JComponent {
 
         
 	}
+
+    public void setIssueSelectionListener(Consumer<Issue> issueSelectionListener) {
+        this.issueSelectionListener = issueSelectionListener;
+    }
+
+    public void setSelectedIssue(Issue issue) {
+        if (issue == null) {
+            selectRow(-1, false);
+            return;
+        }
+        for (int i = 0; i < data.size(); i++) {
+            Issue rowIssue = data.get(i).getData();
+            if (issue.equals(rowIssue) || issue.getKey().equals(rowIssue.getKey())) {
+                selectRow(i, false);
+                return;
+            }
+        }
+        selectRow(-1, false);
+    }
+
+    private void selectRow(int row, boolean notifyListener) {
+        selectedRowIndex = row;
+        contentPane.repaint();
+        rowHeaderComponent.repaint();
+        if (notifyListener && issueSelectionListener != null) {
+            Issue issue = row >= 0 && row < data.size() ? data.get(row).getData() : null;
+            issueSelectionListener.accept(issue);
+        }
+    }
+
+    private int rowIndexAtY(int y) {
+        if (data.isEmpty()) {
+            return -1;
+        }
+        int rowStride = rowHeight + 2;
+        return y / rowStride;
+    }
+
 	Font labelFont;
 
     void recalcalculateLabels() {
@@ -125,7 +183,8 @@ public class GanttRenderer extends JComponent {
 
 
         if (this.data!=null) {
-            for (ScheduleGroup<Issue> group: this.data) {
+            for (int row = 0; row < this.data.size(); row++) {
+                ScheduleGroup<Issue> group = this.data.get(row);
                 JLabel title = new JLabel(group.getTitle());
                 title.setFont(labelFont);
                 title.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY));
@@ -133,7 +192,10 @@ public class GanttRenderer extends JComponent {
                 title.setMinimumSize(new Dimension(title.getPreferredSize().width + 10, rowHeight +2));
                 title.setPreferredSize(new Dimension(title.getPreferredSize().width + 10, rowHeight +2));
                 title.setMaximumSize(new Dimension(title.getMaximumSize().width + 10, rowHeight +2));
-                
+                if (row == selectedRowIndex) {
+                    title.setBackground(new Color(184, 207, 229));
+                    title.setOpaque(true);
+                }
                 this.rowHeaderComponent.add(title);
             }
         }
@@ -291,10 +353,16 @@ public class GanttRenderer extends JComponent {
             int yOffSet = 0;
             int gridXOffSet = 1;
             if (GanttRenderer.this.dateBounds != null) {
+                int rowIndex = 0;
                 for (ScheduleGroup<Issue> series: GanttRenderer.this.data) {
+                    if (rowIndex == selectedRowIndex) {
+                        g2.setColor(new Color(184, 207, 229, 90));
+                        g2.fillRect(gridXOffSet, yOffSet, getWidth() - gridXOffSet, rowHeight);
+                    }
                     paintScheduleItemRow(g2, yOffSet, gridXOffSet, series);
                     yOffSet += rowHeight;
                     yOffSet += 2;
+                    rowIndex++;
                 }
         
                 
