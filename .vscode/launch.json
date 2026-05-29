@@ -7,7 +7,7 @@
         {
             "type": "java",
             "name": "Current File",
-            "request": "launch",ßß
+            "request": "launch",
             "mainClass": "${file}"
         },
         {
@@ -15,7 +15,8 @@
             "name": "Main",
             "request": "launch",
             "mainClass": "uk.co.aduffy.vibeless.liminalbeekeeper.Main",
-            "projectName": "liminal-beekeeper"
+            "projectName": "liminal-beekeeper",
+            "vmArgs": "-splash:splash.png"
         },
         {
             "type": "java",
