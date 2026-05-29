@@ -1,9 +1,8 @@
-package uk.co.aduffy.vibeless.liminalbeekeeper.application;
+package uk.co.aduffy.vibeless.liminalbeekeeper.domain;
 
 import java.util.List;
 
 import net.atlassian.jira.api.model.Issue;
-import uk.co.aduffy.vibeless.liminalbeekeeper.domain.ScheduleGroup;
 
 public class SearchResults {
 

@@ -1,4 +1,4 @@
-package uk.co.aduffy.vibeless.liminalbeekeeper.application;
+package uk.co.aduffy.vibeless.liminalbeekeeper.service;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -12,9 +12,11 @@ import net.atlassian.jira.api.model.Issue;
 import net.atlassian.jira.api.model.IssueSearchResults;
 import net.atlassian.jira.api.model.changelog.ChangeLog;
 import net.atlassian.jira.api.model.changelog.ChangeLog.ChangeLogItem;
+import uk.co.aduffy.vibeless.liminalbeekeeper.application.CacheManager;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.Range;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.ScheduleGroup;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.ScheduledItem;
+import uk.co.aduffy.vibeless.liminalbeekeeper.domain.SearchResults;
 import uk.co.aduffy.vibeless.liminalbeekeeper.service.atlassian.jira.AtlassianService;
 import uk.co.aduffy.vibeless.liminalbeekeeper.service.atlassian.jira.IssueService;
 import uk.co.aduffy.vibeless.liminalbeekeeper.util.HashUtil;

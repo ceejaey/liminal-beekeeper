@@ -10,6 +10,8 @@ import javax.swing.SwingWorker;
 import net.atlassian.jira.api.model.Issue;
 import net.atlassian.jira.api.model.Sprint;
 import net.atlassian.jira.api.model.worklog.Worklog;
+import uk.co.aduffy.vibeless.liminalbeekeeper.domain.WorklogMetrics;
+import uk.co.aduffy.vibeless.liminalbeekeeper.service.WorklogMetricsCalculator;
 import uk.co.aduffy.vibeless.liminalbeekeeper.service.atlassian.jira.AtlassianService;
 
 /**

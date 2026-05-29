@@ -1,11 +1,9 @@
-package uk.co.aduffy.vibeless.liminalbeekeeper.application;
+package uk.co.aduffy.vibeless.liminalbeekeeper.domain;
 
 import java.util.Date;
 import java.util.List;
 
 import net.atlassian.jira.api.model.Sprint;
-import uk.co.aduffy.vibeless.liminalbeekeeper.domain.Range;
-import uk.co.aduffy.vibeless.liminalbeekeeper.domain.ScheduledItem;
 import uk.co.aduffy.vibeless.liminalbeekeeper.util.DateRangeUtil;
 
 /**

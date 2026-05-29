@@ -1,4 +1,4 @@
-package uk.co.aduffy.vibeless.liminalbeekeeper.application;
+package uk.co.aduffy.vibeless.liminalbeekeeper.service;
 
 import java.util.Date;
 import java.util.List;
@@ -6,6 +6,7 @@ import java.util.List;
 import net.atlassian.jira.api.model.Sprint;
 import net.atlassian.jira.api.model.worklog.Worklog;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.Range;
+import uk.co.aduffy.vibeless.liminalbeekeeper.domain.WorklogMetrics;
 import uk.co.aduffy.vibeless.liminalbeekeeper.util.DateRangeUtil;
 
 /**

@@ -30,9 +30,9 @@ import org.slf4j.LoggerFactory;
 
 import net.atlassian.jira.api.model.Board;
 import net.atlassian.jira.api.model.Sprint;
-import uk.co.aduffy.vibeless.liminalbeekeeper.application.SearchResultManager;
-import uk.co.aduffy.vibeless.liminalbeekeeper.application.SearchResults;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.ApplicationProperties;
+import uk.co.aduffy.vibeless.liminalbeekeeper.domain.SearchResults;
+import uk.co.aduffy.vibeless.liminalbeekeeper.service.SearchResultManager;
 import uk.co.aduffy.vibeless.liminalbeekeeper.service.atlassian.jira.AtlassianService;
 import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.icons.FontAwesomeIcon;
 

@@ -10,6 +10,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import net.atlassian.jira.api.model.Sprint;
+import uk.co.aduffy.vibeless.liminalbeekeeper.domain.IssueStatusHistory;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.Range;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.ScheduledItem;
 import uk.co.aduffy.vibeless.liminalbeekeeper.util.DateRangeUtil;

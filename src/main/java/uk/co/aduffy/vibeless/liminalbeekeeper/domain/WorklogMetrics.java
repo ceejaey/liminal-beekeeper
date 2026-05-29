@@ -1,4 +1,4 @@
-package uk.co.aduffy.vibeless.liminalbeekeeper.application;
+package uk.co.aduffy.vibeless.liminalbeekeeper.domain;
 
 import java.util.List;
 

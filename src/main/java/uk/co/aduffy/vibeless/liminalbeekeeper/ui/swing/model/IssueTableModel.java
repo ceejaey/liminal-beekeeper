@@ -9,13 +9,13 @@ import net.atlassian.jira.api.model.Sprint;
 import net.atlassian.jira.api.model.User;
 import java.util.List;
 
-import uk.co.aduffy.vibeless.liminalbeekeeper.application.IssueStatusHistory;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.IssueWorklogMetricsCache;
-import uk.co.aduffy.vibeless.liminalbeekeeper.application.SearchResultManager;
-import uk.co.aduffy.vibeless.liminalbeekeeper.application.WorklogMetrics;
-import uk.co.aduffy.vibeless.liminalbeekeeper.application.WorklogMetricsCalculator;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.ApplicationProperties;
+import uk.co.aduffy.vibeless.liminalbeekeeper.domain.IssueStatusHistory;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.ScheduledItem;
+import uk.co.aduffy.vibeless.liminalbeekeeper.domain.WorklogMetrics;
+import uk.co.aduffy.vibeless.liminalbeekeeper.service.SearchResultManager;
+import uk.co.aduffy.vibeless.liminalbeekeeper.service.WorklogMetricsCalculator;
 import uk.co.aduffy.vibeless.liminalbeekeeper.util.WorklogTimeFormat;
 
 public class IssueTableModel extends GenericModel<Issue> {

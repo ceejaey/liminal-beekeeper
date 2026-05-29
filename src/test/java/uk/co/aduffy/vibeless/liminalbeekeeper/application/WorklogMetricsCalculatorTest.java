@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 
 import net.atlassian.jira.api.model.Sprint;
 import net.atlassian.jira.api.model.worklog.Worklog;
+import uk.co.aduffy.vibeless.liminalbeekeeper.domain.WorklogMetrics;
+import uk.co.aduffy.vibeless.liminalbeekeeper.service.WorklogMetricsCalculator;
 
 class WorklogMetricsCalculatorTest {
 
