@@ -14,9 +14,14 @@ public enum FontAwesomeIcon {
     FA_ANGLES_LEFT('\uf100'),
     FA_ANGLES_RIGHT('\uf101'),
     FA_CALENDAR_DAYS('\uf073'),
+    FA_CHEVRON_DOWN('\uf078'),
+    FA_CHEVRON_UP('\uf077'),
+    FA_CLOCK('\uf017'),
+    FA_CLOCK_ROTATE_LEFT('\uf1da'),
     FA_CODE('\uf121'),
     FA_PENCIL('\uf303'),
     FA_SEARCH('\uf002'),
+    FA_USERS('\uf0c0'),
     ;
 
     private static final int DEFAULT_SIZE_PX = 16;
