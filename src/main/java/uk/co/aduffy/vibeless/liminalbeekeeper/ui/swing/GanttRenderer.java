@@ -42,10 +42,14 @@ import uk.co.aduffy.vibeless.liminalbeekeeper.util.ObjectLoader;
 
 public class GanttRenderer extends JComponent {
 
+    public static final String PROPERTY_VISIBLE_DATE_BOUNDS = "visibleDateBounds";
+
     private ObservableList<ScheduleGroup<Issue>> data = FXCollections.observableArrayList();
 
 	private Palette statusPalette = new Palette();
 	int rowHeight = 15;
+	private Range<Date> dataExtent = defaultDateBounds();
+	private Range<Date> viewportBounds;
 	private Range<Date> dateBounds = defaultDateBounds();
 	// Map<ScheduleGroup<Issue>, List<ScheduledItem>> seriesGrouping;
 	
@@ -89,9 +93,7 @@ public class GanttRenderer extends JComponent {
                 if (selectedRowIndex >= data.size()) {
                     selectedRowIndex = -1;
                 }
-                contentPane.setExents();
-                recalcalculateLabels();
-                contentPane.repaint();
+                refreshLayout();
                 GanttRenderer.this.invalidate();
                 GanttRenderer.this.revalidate();
             }
@@ -130,11 +132,30 @@ public class GanttRenderer extends JComponent {
         this.add(pane, BorderLayout.CENTER);
 
 
-        contentPane.setExents();
-        recalcalculateLabels();
+        refreshLayout();
 
         
 	}
+
+    public void setViewportBounds(Range<Date> bounds) {
+        this.viewportBounds = bounds;
+        refreshLayout();
+    }
+
+    public Range<Date> getVisibleDateBounds() {
+        return dateBounds;
+    }
+
+    public Range<Date> getDataExtent() {
+        return dataExtent;
+    }
+
+    public void refreshLayout() {
+        contentPane.setExents();
+        recalcalculateLabels();
+        contentPane.repaint();
+        firePropertyChange(PROPERTY_VISIBLE_DATE_BOUNDS, null, dateBounds);
+    }
 
     public void setIssueSelectionListener(Consumer<Issue> issueSelectionListener) {
         this.issueSelectionListener = issueSelectionListener;
@@ -277,63 +298,64 @@ public class GanttRenderer extends JComponent {
 
         public void setExents() {
             if (GanttRenderer.this.data == null || GanttRenderer.this.data.isEmpty()) {
-                GanttRenderer.this.dateBounds = defaultDateBounds();
-                int maxWidth = (int) (calculateDifferenceBetween(GanttRenderer.this.dateBounds, Calendar.HOUR) * dayWidth);
-                int totalHeight = GanttRenderer.this.rowHeight + 4;
-                this.setPreferredSize(new Dimension(maxWidth, totalHeight));
-                this.setMinimumSize(new Dimension(maxWidth + 2, totalHeight));
-                this.setSize(maxWidth + 2, totalHeight);
+                GanttRenderer.this.dataExtent = defaultDateBounds();
+                GanttRenderer.this.dateBounds = GanttRenderer.this.dataExtent;
+                applyContentSize(GanttRenderer.this.dateBounds, 0);
                 return;
             }
-            
-            Date lowerBound = data.get(0).getItems().get(0).getRange().getLower();
-            Date upperBound = data.get(0).getItems().get(0).getRange().getUpper();
-            
-            dateBounds = new Range<>(lowerBound, upperBound);
-            
+
+            GanttRenderer.this.dataExtent = computeDataExtent();
+            GanttRenderer.this.dateBounds = DateRangeUtil.resolveVisibleBounds(
+                    GanttRenderer.this.dataExtent, GanttRenderer.this.viewportBounds);
+
             labelWidth = 0;
-            for (ScheduleGroup<Issue> group: data) {
-                System.out.println("Group: " + group.getTitle());
-                for (ScheduledItem i: group.getItems()) {
-                    if (dateBounds.getLower().after(i.getRange().getLower())) {
-                        dateBounds.setLower(i.getRange().getLower());
-                    }
-                    
-                    if (dateBounds.getUpper().before(i.getRange().getUpper())) {
-                        dateBounds.setUpper(i.getRange().getUpper());
-                    }    
-                    System.out.println("Date Bounds: " + i.getRange().getLower() + " - " + i.getRange().getUpper());
-                }
-                System.out.println("--------------------------------");
-            }
-            
-            for (ScheduleGroup<Issue> series: GanttRenderer.this.data) {
+            for (ScheduleGroup<Issue> series : GanttRenderer.this.data) {
                 int labelW = this.getFontMetrics(this.getFont()).getStringBounds(series.getTitle(), getGraphics()).getBounds().width;
-    
                 if (labelW > GanttRenderer.this.labelWidth) {
                     GanttRenderer.this.labelWidth = labelW;
                 }
             }
-            GanttRenderer.this.labelWidth += 10;// add some padding
-            int maxWidth = (int)calculateDifferenceBetween(dateBounds, Calendar.HOUR);
+            GanttRenderer.this.labelWidth += 10;
+            applyContentSize(GanttRenderer.this.dateBounds, GanttRenderer.this.data.size());
+        }
+
+        private void applyContentSize(Range<Date> visibleBounds, int rowCount) {
+            int maxWidth = (int) calculateDifferenceBetween(visibleBounds, Calendar.HOUR);
             maxWidth *= dayWidth;
-            int totalHeight = 2 + (GanttRenderer.this.data.size() * rowHeight) + 2 * GanttRenderer.this.data.size();
-            
+            int totalHeight = rowCount == 0
+                    ? GanttRenderer.this.rowHeight + 4
+                    : 2 + (rowCount * rowHeight) + 2 * rowCount + GanttRenderer.this.rowHeight;
             maxWidth += GanttRenderer.this.labelWidth;
-            totalHeight += GanttRenderer.this.rowHeight;
-
-
-            
             this.setPreferredSize(new Dimension(maxWidth, totalHeight));
-            this.setMinimumSize(new Dimension(maxWidth+2, totalHeight));
-            this.setSize(maxWidth+2, totalHeight);
+            this.setMinimumSize(new Dimension(maxWidth + 2, totalHeight));
+            this.setSize(maxWidth + 2, totalHeight);
             this.invalidate();
             this.revalidate();
+        }
 
-            System.out.println("Date Bounds: " + GanttRenderer.this.dateBounds.getLower() + " - " + GanttRenderer.this.dateBounds.getUpper());
-    
-            System.out.println("Preferred Size: " + this.getPreferredSize().width + "x" + this.getPreferredSize().height);
-            System.out.println("Size: " + this.getSize().width + "x" + this.getSize().height);
+        private Range<Date> computeDataExtent() {
+            Date lowerBound = null;
+            Date upperBound = null;
+            for (ScheduleGroup<Issue> group : data) {
+                if (group.getItems() == null) {
+                    continue;
+                }
+                for (ScheduledItem item : group.getItems()) {
+                    if (item.getRange() == null || item.getRange().getLower() == null || item.getRange().getUpper() == null) {
+                        continue;
+                    }
+                    if (lowerBound == null || item.getRange().getLower().before(lowerBound)) {
+                        lowerBound = item.getRange().getLower();
+                    }
+                    if (upperBound == null || item.getRange().getUpper().after(upperBound)) {
+                        upperBound = item.getRange().getUpper();
+                    }
+                }
+            }
+            if (lowerBound == null || upperBound == null) {
+                return defaultDateBounds();
+            }
+            return new Range<>(lowerBound, upperBound);
         }
 
         public void paintComponent(Graphics g) { 
@@ -377,8 +399,13 @@ public class GanttRenderer extends JComponent {
         private void paintScheduleItemRow(Graphics g, int yOffSet, int gridXOffSet, ScheduleGroup<Issue> series) {
             Graphics2D g2 = (Graphics2D) g;
             for (ScheduledItem item: series.getItems()) {
-                int w = calculateWidth(item);
-                int xOffSet = gridXOffSet + (((int)calculateDifferenceBetween(new Range<>(dateBounds.getLower(), item.getRange().getLower()), Calendar.DATE))* dayWidth);
+                Range<Date> clipped = DateRangeUtil.clipToBounds(item.getRange(), dateBounds);
+                if (clipped == null) {
+                    continue;
+                }
+                int w = calculateWidth(clipped);
+                int xOffSet = gridXOffSet + (((int)calculateDifferenceBetween(
+                        new Range<>(dateBounds.getLower(), clipped.getLower()), Calendar.DATE)) * dayWidth);
     
                 Color base = getColor(item);
                 Color top = base.brighter();
@@ -401,8 +428,8 @@ public class GanttRenderer extends JComponent {
         }
 
 
-        private int calculateWidth(ScheduledItem item) {
-            return (int)(calculateDifferenceBetween(item.getRange(), Calendar.DATE) * dayWidth);
+        private int calculateWidth(Range<Date> range) {
+            return (int) (calculateDifferenceBetween(range, Calendar.DATE) * dayWidth);
         }
 
         private void paintDateAxis(Graphics g, int yOffSet, int gridXOffSet) {

@@ -11,6 +11,7 @@ import javax.swing.ListSelectionModel;
 
 import net.atlassian.jira.api.model.Issue;
 import net.atlassian.jira.api.model.IssueStatus;
+import net.atlassian.jira.api.model.Sprint;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.SearchResultManager;
 import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.model.IssueTableModel;
 
@@ -18,6 +19,7 @@ public class IssueResultsPanel extends JPanel {
 
     private final IssueTableModel issueModel = new IssueTableModel(SearchResultManager.getInstance().getIssues());
     private final GanttRenderer ganttRenderer;
+    private final GanttToolbar ganttToolbar;
     private final JTable resultsTable;
     private boolean syncingSelection;
 
@@ -28,6 +30,7 @@ public class IssueResultsPanel extends JPanel {
 
         resultsTable = new JTable(issueModel);
         ganttRenderer = new GanttRenderer(SearchResultManager.getInstance().getDatedItems());
+        ganttToolbar = new GanttToolbar(ganttRenderer);
         ganttRenderer.setIssueSelectionListener(issue -> {
             if (syncingSelection) {
                 return;
@@ -81,9 +84,17 @@ public class IssueResultsPanel extends JPanel {
             }
         });
 
+        JPanel ganttStack = new JPanel(new BorderLayout());
+        ganttStack.add(ganttToolbar, BorderLayout.NORTH);
+        ganttStack.add(ganttRenderer, BorderLayout.CENTER);
+
         resultPanel.setTopComponent(new JScrollPane(resultsTable));
-        resultPanel.setBottomComponent(ganttRenderer);
+        resultPanel.setBottomComponent(ganttStack);
         add(resultPanel, BorderLayout.CENTER);
+    }
+
+    public void setSprintContext(Sprint sprint) {
+        ganttToolbar.setSprintContext(sprint);
     }
 
     public Issue getSelectedIssue() {

@@ -261,4 +261,86 @@ public final class DateRangeUtil {
         return r1.intersects(r2);
     }
 
+    /**
+     * Returns the start of the calendar day for the given instant.
+     */
+    public static Date startOfDay(Date date) {
+        if (date == null) {
+            return null;
+        }
+        Calendar c = Calendar.getInstance();
+        c.setTime(date);
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        return c.getTime();
+    }
+
+    /**
+     * Returns the end of the calendar day for the given instant.
+     */
+    public static Date endOfDay(Date date) {
+        if (date == null) {
+            return null;
+        }
+        Calendar c = Calendar.getInstance();
+        c.setTime(date);
+        c.set(Calendar.HOUR_OF_DAY, 23);
+        c.set(Calendar.MINUTE, 59);
+        c.set(Calendar.SECOND, 59);
+        c.set(Calendar.MILLISECOND, 999);
+        return c.getTime();
+    }
+
+    /**
+     * Normalizes both ends of a range to calendar-day boundaries.
+     */
+    public static Range<Date> toDayRange(Range<Date> range) {
+        if (range == null || range.getLower() == null || range.getUpper() == null) {
+            return range;
+        }
+        return new Range<>(startOfDay(range.getLower()), endOfDay(range.getUpper()));
+    }
+
+    /**
+     * Normalizes sprint-style start/end dates to a day-aligned range.
+     */
+    public static Range<Date> toDayRange(Date start, Date end) {
+        if (start == null || end == null) {
+            return null;
+        }
+        return new Range<>(startOfDay(start), endOfDay(end));
+    }
+
+    /**
+     * Returns the range to render: viewport when set, otherwise the full data extent.
+     */
+    public static Range<Date> resolveVisibleBounds(Range<Date> dataExtent, Range<Date> viewport) {
+        if (viewport != null) {
+            return viewport;
+        }
+        return dataExtent;
+    }
+
+    /**
+     * Returns the intersection of {@code inner} with {@code outer}, or {@code null} if they do not overlap.
+     */
+    public static Range<Date> clipToBounds(Range<Date> inner, Range<Date> outer) {
+        if (inner == null || outer == null
+                || inner.getLower() == null || inner.getUpper() == null
+                || outer.getLower() == null || outer.getUpper() == null) {
+            return null;
+        }
+        if (!inner.intersects(outer)) {
+            return null;
+        }
+        Date lower = inner.getLower().after(outer.getLower()) ? inner.getLower() : outer.getLower();
+        Date upper = inner.getUpper().before(outer.getUpper()) ? inner.getUpper() : outer.getUpper();
+        if (lower.after(upper)) {
+            return null;
+        }
+        return new Range<>(lower, upper);
+    }
+
 }

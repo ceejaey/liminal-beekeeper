@@ -14,8 +14,11 @@ public class ApplicationView extends JComponent {
 
         IssueResultsPanel resultsPanel = new IssueResultsPanel();
         IssueDetailPanel detailPanel = new IssueDetailPanel();
+        IssueSearchToolbar searchToolbar = new IssueSearchToolbar();
 
-        add(new IssueSearchToolbar(), BorderLayout.NORTH);
+        searchToolbar.setSprintContextListener(resultsPanel::setSprintContext);
+
+        add(searchToolbar, BorderLayout.NORTH);
         add(resultsPanel, BorderLayout.CENTER);
         add(detailPanel, BorderLayout.EAST);
 

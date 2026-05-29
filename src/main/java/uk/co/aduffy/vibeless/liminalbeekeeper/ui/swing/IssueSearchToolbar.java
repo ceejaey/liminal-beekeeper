@@ -61,6 +61,18 @@ public class IssueSearchToolbar extends JPanel {
     private boolean suppressBoardEvent;
     private boolean suppressSprintEvent;
 
+    private String currentSearchCard = CARD_SPRINT;
+    private SprintContextListener sprintContextListener;
+
+    @FunctionalInterface
+    public interface SprintContextListener {
+        void onSprintContextChanged(Sprint sprintOrNull);
+    }
+
+    public void setSprintContextListener(SprintContextListener listener) {
+        this.sprintContextListener = listener;
+    }
+
     public IssueSearchToolbar() {
         super(new BorderLayout(4, 4));
 
@@ -108,10 +120,23 @@ public class IssueSearchToolbar extends JPanel {
     }
 
     private void showSearchMode(String cardName) {
+        currentSearchCard = cardName;
         CardLayout layout = (CardLayout) cardPanel.getLayout();
         layout.show(cardPanel, cardName);
         updateControlsEnabled();
         cardPanel.revalidate();
+        notifySprintContextChanged();
+    }
+
+    private void notifySprintContextChanged() {
+        if (sprintContextListener == null) {
+            return;
+        }
+        if (CARD_JQL.equals(currentSearchCard)) {
+            sprintContextListener.onSprintContextChanged(null);
+            return;
+        }
+        sprintContextListener.onSprintContextChanged((Sprint) sprintSelector.getSelectedItem());
     }
 
     private JPanel createSprintPanel() {
@@ -309,6 +334,7 @@ public class IssueSearchToolbar extends JPanel {
         lastSprintId = sprint.getId();
         String jql = buildSprintJql(sprint.getId());
         jqlPreviewField.setText(jql);
+        notifySprintContextChanged();
         executeSearch(jql);
     }
 
