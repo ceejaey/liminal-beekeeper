@@ -1,12 +1,16 @@
 package uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing;
 
+import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
+import javax.swing.BorderFactory;
+import javax.swing.ButtonGroup;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JToggleButton;
 
 import net.atlassian.jira.api.model.Sprint;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.Range;
@@ -23,11 +27,12 @@ public class GanttToolbar extends JPanel {
     private final JCheckBox fullTimelineCheckBox = new JCheckBox("Full timeline");
     private final JLabel rangeLabel = new JLabel(" ");
     private final SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_PATTERN);
+    private final ButtonGroup columnDensityGroup = new ButtonGroup();
 
     private Sprint sprintContext;
 
     public GanttToolbar(GanttRenderer ganttRenderer) {
-        super(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        super(new BorderLayout(2,2));
         this.ganttRenderer = ganttRenderer;
 
         fullTimelineCheckBox.addActionListener(e -> applyViewport());
@@ -35,9 +40,39 @@ public class GanttToolbar extends JPanel {
                 GanttRenderer.PROPERTY_VISIBLE_DATE_BOUNDS,
                 e -> updateRangeLabel());
 
-        add(fullTimelineCheckBox);
-        add(rangeLabel);
+        add(fullTimelineCheckBox, BorderLayout.WEST);
+        add(rangeLabel, BorderLayout.CENTER);
+        add(createColumnDensityPanel(), BorderLayout.EAST);
+        syncColumnDensitySelection();
         updateRangeLabel();
+    }
+
+    private static final String DENSITY_KEY = "ganttColumnDensity";
+
+    private JPanel createColumnDensityPanel() {
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
+        for (GanttColumnDensity density : GanttColumnDensity.values()) {
+            JToggleButton button = new JToggleButton(density.getLabel());
+            button.putClientProperty(DENSITY_KEY, density);
+            button.setToolTipText(density.getDescription());
+            button.addActionListener(e -> {
+                if (button.isSelected()) {
+                    ganttRenderer.setColumnDensity(density);
+                }
+            });
+            columnDensityGroup.add(button);
+            panel.add(button);
+        }
+        return panel;
+    }
+
+    private void syncColumnDensitySelection() {
+        GanttColumnDensity current = ganttRenderer.getColumnDensity();
+        for (var elements = columnDensityGroup.getElements(); elements.hasMoreElements();) {
+            JToggleButton button = (JToggleButton) elements.nextElement();
+            GanttColumnDensity density = (GanttColumnDensity) button.getClientProperty(DENSITY_KEY);
+            button.setSelected(density == current);
+        }
     }
 
     public void setSprintContext(Sprint sprint) {

@@ -43,6 +43,7 @@ import uk.co.aduffy.vibeless.liminalbeekeeper.util.ObjectLoader;
 public class GanttRenderer extends JComponent {
 
     public static final String PROPERTY_VISIBLE_DATE_BOUNDS = "visibleDateBounds";
+    public static final String PROPERTY_COLUMN_DENSITY = "columnDensity";
 
     private ObservableList<ScheduleGroup<Issue>> data = FXCollections.observableArrayList();
 
@@ -59,7 +60,8 @@ public class GanttRenderer extends JComponent {
 
 	int labelWidth = 0;
 
-    int dayWidth = 100;
+    private GanttColumnDensity columnDensity = GanttColumnDensity.MEDIUM;
+    int dayWidth = GanttColumnDensity.MEDIUM.getDayWidth();
     private int selectedRowIndex = -1;
     private Consumer<Issue> issueSelectionListener;
     private GanttContentPane contentPane;
@@ -148,6 +150,21 @@ public class GanttRenderer extends JComponent {
 
     public Range<Date> getDataExtent() {
         return dataExtent;
+    }
+
+    public GanttColumnDensity getColumnDensity() {
+        return columnDensity;
+    }
+
+    public void setColumnDensity(GanttColumnDensity density) {
+        if (density == null || density == columnDensity) {
+            return;
+        }
+        GanttColumnDensity old = columnDensity;
+        columnDensity = density;
+        dayWidth = density.getDayWidth();
+        refreshLayout();
+        firePropertyChange(PROPERTY_COLUMN_DENSITY, old, density);
     }
 
     public void refreshLayout() {
