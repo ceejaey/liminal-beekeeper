@@ -320,17 +320,31 @@ public class GanttRenderer extends JComponent {
         }
 
         private void applyContentSize(Range<Date> visibleBounds, int rowCount) {
-            int maxWidth = (int) calculateDifferenceBetween(visibleBounds, Calendar.HOUR);
-            maxWidth *= dayWidth;
+            int dayLabelCount = countDayLabels(visibleBounds);
+            int timelineWidth = dayLabelCount * dayWidth;
             int totalHeight = rowCount == 0
                     ? GanttRenderer.this.rowHeight + 4
                     : 2 + (rowCount * rowHeight) + 2 * rowCount + GanttRenderer.this.rowHeight;
-            maxWidth += GanttRenderer.this.labelWidth;
-            this.setPreferredSize(new Dimension(maxWidth, totalHeight));
-            this.setMinimumSize(new Dimension(maxWidth + 2, totalHeight));
-            this.setSize(maxWidth + 2, totalHeight);
+
+            this.setPreferredSize(new Dimension(timelineWidth, totalHeight));
+            this.setMinimumSize(new Dimension(timelineWidth, totalHeight));
+            this.setSize(timelineWidth, totalHeight);
             this.invalidate();
             this.revalidate();
+        }
+
+        private int countDayLabels(Range<Date> bounds) {
+            if (bounds == null || bounds.getLower() == null || bounds.getUpper() == null) {
+                return 0;
+            }
+            Calendar c = Calendar.getInstance();
+            c.setTime(bounds.getLower());
+            int count = 0;
+            while (c.getTime().before(bounds.getUpper())) {
+                count++;
+                c.add(Calendar.DAY_OF_YEAR, 1);
+            }
+            return count;
         }
 
         private Range<Date> computeDataExtent() {
