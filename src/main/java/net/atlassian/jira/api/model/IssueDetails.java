@@ -45,6 +45,8 @@ public class IssueDetails {
 	private List<IssueRef> subtasks;
 	private IssueRef epicLink;
 	private List<Sprint> sprints;
+	/** Story points (team uses as person-days); populated from configured custom field. */
+	private Double storyPoints;
 
 	private AtlassianDocument description;
 	private WorklogPage worklog;
@@ -280,6 +282,14 @@ public class IssueDetails {
 
 	public void setSprints(List<Sprint> sprints) {
 		this.sprints = sprints;
+	}
+
+	public Double getStoryPoints() {
+		return storyPoints;
+	}
+
+	public void setStoryPoints(Double storyPoints) {
+		this.storyPoints = storyPoints;
 	}
 
 	public AtlassianDocument getDescription() {

@@ -9,12 +9,13 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonPrimitive;
 
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.ApplicationProperties;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.JiraConfiguration;
 
 /**
- * Deserializes issue fields and maps tenant-specific custom field ids (epic link, sprint)
+ * Deserializes issue fields and maps tenant-specific custom field ids (epic link, sprint, story points)
  * from {@link JiraConfiguration}.
  */
 public class IssueDetailsDeserializer implements JsonDeserializer<IssueDetails> {
@@ -45,6 +46,16 @@ public class IssueDetailsDeserializer implements JsonDeserializer<IssueDetails> 
 		if (sprintFieldId != null && object.has(sprintFieldId) && !object.get(sprintFieldId).isJsonNull()) {
 			Type listType = com.google.gson.reflect.TypeToken.getParameterized(List.class, Sprint.class).getType();
 			details.setSprints(gson.fromJson(object.get(sprintFieldId), listType));
+		}
+		String storyPointsFieldId = config.getStoryPointsFieldId();
+		if (storyPointsFieldId != null && object.has(storyPointsFieldId) && !object.get(storyPointsFieldId).isJsonNull()) {
+			JsonElement storyPointsEl = object.get(storyPointsFieldId);
+			if (storyPointsEl.isJsonPrimitive()) {
+				JsonPrimitive primitive = storyPointsEl.getAsJsonPrimitive();
+				if (primitive.isNumber()) {
+					details.setStoryPoints(primitive.getAsDouble());
+				}
+			}
 		}
 		return details;
 	}

@@ -3,39 +3,205 @@ package uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.model;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import net.atlassian.jira.api.model.Issue;
+import net.atlassian.jira.api.model.IssueDetails;
 import net.atlassian.jira.api.model.IssueStatus;
+import net.atlassian.jira.api.model.Sprint;
 import net.atlassian.jira.api.model.User;
+import uk.co.aduffy.vibeless.liminalbeekeeper.application.IssueWorklogMetricsCache;
+import uk.co.aduffy.vibeless.liminalbeekeeper.application.WorklogMetrics;
+import uk.co.aduffy.vibeless.liminalbeekeeper.application.WorklogMetricsCalculator;
+import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.ApplicationProperties;
+import uk.co.aduffy.vibeless.liminalbeekeeper.util.WorklogTimeFormat;
 
 public class IssueTableModel extends GenericModel<Issue> {
 
     private static final long serialVersionUID = 1L;
 
-    public IssueTableModel() {
-        super(FXCollections.emptyObservableList());
+    static final String COL_TOTAL_LOGGED = "Total logged";
+    static final String COL_SPRINT_LOGGED = "Sprint logged";
+    static final String COL_VARIANCE = "Variance";
+
+    private final IssueWorklogMetricsCache metricsCache;
+    private Sprint sprint;
+    private boolean worklogMetricsEnabled;
+
+    public IssueTableModel(ObservableList<Issue> issues, IssueWorklogMetricsCache metricsCache) {
+        super(issues);
+        this.metricsCache = metricsCache;
     }
 
-    public IssueTableModel(ObservableList<Issue> issues) {
-        super(issues);
-        
+    public IssueTableModel() {
+        this(FXCollections.emptyObservableList(), new IssueWorklogMetricsCache());
+    }
+
+    public IssueWorklogMetricsCache getMetricsCache() {
+        return metricsCache;
+    }
+
+    public void setWorklogMetricsEnabled(boolean enabled, Sprint sprint) {
+        this.sprint = sprint;
+        if (this.worklogMetricsEnabled == enabled) {
+            if (enabled) {
+                metricsCache.setSprint(sprint);
+            }
+            return;
+        }
+        this.worklogMetricsEnabled = enabled;
+        if (enabled) {
+            addWorklogColumns();
+            metricsCache.setSprint(sprint);
+        } else {
+            removeWorklogColumns();
+        }
+    }
+
+    public void setSprint(Sprint sprint) {
+        this.sprint = sprint;
+        if (worklogMetricsEnabled) {
+            metricsCache.setSprint(sprint);
+        }
+    }
+
+    public boolean isWorklogMetricsEnabled() {
+        return worklogMetricsEnabled;
+    }
+
+    public int findRowIndexByKey(String issueKey) {
+        if (issueKey == null) {
+            return -1;
+        }
+        for (int i = 0; i < getRowCount(); i++) {
+            Issue issue = getItem(i);
+            if (issue != null && issueKey.equals(issue.getKey())) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public void onMetricsUpdated(String issueKey) {
+        int row = findRowIndexByKey(issueKey);
+        if (row >= 0) {
+            fireTableRowsUpdated(row, row);
+        }
     }
 
     @Override
     protected void defineColumns() {
-        this.addColumn("Key", String.class, issue -> issue.getKey());
-        this.addColumn("Summary", String.class, issue -> issue.getFields().getSummary());
-        this.addColumn("Status", IssueStatus.class, issue -> issue.getFields().getStatus());
-        this.addColumn("Assignee", User.class, issue -> issue.getFields().getAssignee());
+        addColumn("Key", String.class, Issue::getKey);
+        addColumn("Summary", String.class, issue -> {
+            IssueDetails fields = issue.getFields();
+            return fields != null ? fields.getSummary() : null;
+        });
+        addColumn("Status", IssueStatus.class, issue -> {
+            IssueDetails fields = issue.getFields();
+            return fields != null ? fields.getStatus() : null;
+        });
+        addColumn("Assignee", User.class, issue -> {
+            IssueDetails fields = issue.getFields();
+            return fields != null ? fields.getAssignee() : null;
+        });
+        addColumn("Story points", String.class, this::storyPointsFor);
     }
 
-    @Override
-    public String getColumnName(int column) {
-        return switch (column) {
-            case 0 -> "Key";
-            case 1 -> "Summary";
-            case 2 -> "Status";
-            case 3 -> "Assignee";
-            default -> super.getColumnName(column);
+    private void addWorklogColumns() {
+        if (containsColumn(COL_TOTAL_LOGGED)) {
+            return;
+        }
+        int hoursPerDay = hoursPerDay();
+        addColumn(COL_TOTAL_LOGGED, String.class, issue -> totalLoggedFor(issue, hoursPerDay));
+        addColumn(COL_SPRINT_LOGGED, String.class, issue -> sprintLoggedFor(issue, hoursPerDay));
+        addColumn(COL_VARIANCE, String.class, issue -> varianceFor(issue, hoursPerDay));
+    }
+
+    private void removeWorklogColumns() {
+        removeColumn(COL_VARIANCE);
+        removeColumn(COL_SPRINT_LOGGED);
+        removeColumn(COL_TOTAL_LOGGED);
+    }
+
+    private String storyPointsFor(Issue issue) {
+        IssueDetails fields = issue != null ? issue.getFields() : null;
+        Double points = fields != null ? fields.getStoryPoints() : null;
+        if (points == null) {
+            return "—";
+        }
+        return WorklogTimeFormat.formatDays(points);
+    }
+
+    private String totalLoggedFor(Issue issue, int hoursPerDay) {
+        IssueWorklogMetricsCache.Entry entry = entryFor(issue);
+        if (entry == null) {
+            return "—";
+        }
+        return switch (entry.getState()) {
+            case LOADING -> "…";
+            case FAILED -> "!";
+            case LOADED -> {
+                WorklogMetrics metrics = entry.getMetrics();
+                yield WorklogTimeFormat.formatSeconds(metrics.getTotalSeconds());
+            }
+            default -> "—";
         };
     }
 
+    private String sprintLoggedFor(Issue issue, int hoursPerDay) {
+        if (sprint == null || sprint.getStartDate() == null || sprint.getEndDate() == null) {
+            return "—";
+        }
+        IssueWorklogMetricsCache.Entry entry = entryFor(issue);
+        if (entry == null) {
+            return "—";
+        }
+        return switch (entry.getState()) {
+            case LOADING -> "…";
+            case FAILED -> "!";
+            case LOADED -> {
+                WorklogMetrics metrics = entry.getMetrics();
+                double days = WorklogMetricsCalculator.secondsToDays(metrics.getSprintSeconds(), hoursPerDay);
+                yield WorklogTimeFormat.formatDays(days);
+            }
+            default -> "—";
+        };
+    }
+
+    private String varianceFor(Issue issue, int hoursPerDay) {
+        if (sprint == null || sprint.getStartDate() == null || sprint.getEndDate() == null) {
+            return "—";
+        }
+        IssueDetails fields = issue != null ? issue.getFields() : null;
+        Double storyPoints = fields != null ? fields.getStoryPoints() : null;
+        if (storyPoints == null) {
+            return "—";
+        }
+        IssueWorklogMetricsCache.Entry entry = entryFor(issue);
+        if (entry == null) {
+            return "—";
+        }
+        return switch (entry.getState()) {
+            case LOADING -> "…";
+            case FAILED -> "!";
+            case LOADED -> {
+                WorklogMetrics metrics = entry.getMetrics();
+                Double variance = WorklogMetricsCalculator.varianceDays(
+                        storyPoints, metrics.getSprintSeconds(), hoursPerDay);
+                yield variance == null ? "—" : WorklogTimeFormat.formatVarianceDays(variance);
+            }
+            default -> "—";
+        };
+    }
+
+    private IssueWorklogMetricsCache.Entry entryFor(Issue issue) {
+        if (issue == null || issue.getKey() == null || metricsCache == null) {
+            return null;
+        }
+        return metricsCache.get(issue.getKey());
+    }
+
+    private static int hoursPerDay() {
+        if (ApplicationProperties.CONFIG != null && ApplicationProperties.CONFIG.getJira() != null) {
+            return ApplicationProperties.CONFIG.getJira().getHoursPerDay();
+        }
+        return 7;
+    }
 }

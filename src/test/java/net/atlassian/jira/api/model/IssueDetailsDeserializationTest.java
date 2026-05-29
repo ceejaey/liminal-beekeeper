@@ -62,6 +62,8 @@ class IssueDetailsDeserializationTest {
 
 		assertNotNull(fields.getDescription());
 		assertEquals("Line one of description", AdfTextExtractor.toPlainText(fields.getDescription()));
+
+		assertEquals(Double.valueOf(3), fields.getStoryPoints());
 	}
 
 	@Test

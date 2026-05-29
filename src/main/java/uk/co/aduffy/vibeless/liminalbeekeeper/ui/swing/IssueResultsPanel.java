@@ -9,24 +9,34 @@ import javax.swing.JSplitPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 
+import javafx.collections.ListChangeListener;
 import net.atlassian.jira.api.model.Issue;
 import net.atlassian.jira.api.model.IssueStatus;
 import net.atlassian.jira.api.model.Sprint;
+import uk.co.aduffy.vibeless.liminalbeekeeper.application.IssueWorklogMetricsCache;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.SearchResultManager;
 import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.model.IssueTableModel;
 
 public class IssueResultsPanel extends JPanel {
 
-    private final IssueTableModel issueModel = new IssueTableModel(SearchResultManager.getInstance().getIssues());
+    private final IssueWorklogMetricsCache metricsCache = new IssueWorklogMetricsCache();
+    private final IssueTableModel issueModel = new IssueTableModel(
+            SearchResultManager.getInstance().getIssues(), metricsCache);
     private final GanttRenderer ganttRenderer;
     private final GanttToolbar ganttToolbar;
     private final JTable resultsTable;
     private boolean syncingSelection;
 
+    private boolean sprintSearchMode;
+    private boolean worklogMetricsEnabled;
+    private Sprint sprint;
+
     private Issue selectedIssue;
 
     public IssueResultsPanel() {
         super(new BorderLayout());
+
+        metricsCache.setListener(issueModel::onMetricsUpdated);
 
         resultsTable = new JTable(issueModel);
         ganttRenderer = new GanttRenderer(SearchResultManager.getInstance().getDatedItems());
@@ -64,6 +74,12 @@ public class IssueResultsPanel extends JPanel {
                 return o;
             }
         });
+        resultsTable.setDefaultRenderer(String.class, new GenericRenderer() {
+            @Override
+            public Object getValue(Object value) {
+                return value;
+            }
+        });
         resultsTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         resultsTable.getSelectionModel().addListSelectionListener(e -> {
             if (e.getValueIsAdjusting() || syncingSelection) {
@@ -91,10 +107,50 @@ public class IssueResultsPanel extends JPanel {
         resultPanel.setTopComponent(new JScrollPane(resultsTable));
         resultPanel.setBottomComponent(ganttStack);
         add(resultPanel, BorderLayout.CENTER);
+
+        SearchResultManager.getInstance().getIssues().addListener(issuesListListener());
     }
 
-    public void setSprintContext(Sprint sprint) {
+    private ListChangeListener<Issue> issuesListListener() {
+        return c -> {
+            while (c.next()) {
+                if (c.wasReplaced() || c.wasAdded() || c.wasRemoved()) {
+                    onIssuesChanged();
+                    break;
+                }
+            }
+        };
+    }
+
+    private void onIssuesChanged() {
+        reloadWorklogMetrics();
+    }
+
+    public void setSprintContext(boolean sprintSearchMode, Sprint sprint, boolean worklogMetricsEnabled) {
+        boolean metricsWasEnabled = this.worklogMetricsEnabled;
+        this.sprintSearchMode = sprintSearchMode;
+        this.sprint = sprint;
+        this.worklogMetricsEnabled = worklogMetricsEnabled;
+
         ganttToolbar.setSprintContext(sprint);
+
+        boolean enableMetrics = sprintSearchMode && worklogMetricsEnabled;
+        issueModel.setWorklogMetricsEnabled(enableMetrics, sprint);
+
+        if (!enableMetrics) {
+            metricsCache.cancel();
+            metricsCache.clear();
+        } else if (!metricsWasEnabled) {
+            reloadWorklogMetrics();
+        } else {
+            metricsCache.setSprint(sprint);
+        }
+    }
+
+    private void reloadWorklogMetrics() {
+        if (worklogMetricsEnabled && sprintSearchMode) {
+            metricsCache.load(SearchResultManager.getInstance().getIssues(), sprint);
+        }
     }
 
     public Issue getSelectedIssue() {

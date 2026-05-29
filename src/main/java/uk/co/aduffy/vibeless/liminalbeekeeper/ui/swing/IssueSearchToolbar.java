@@ -14,6 +14,7 @@ import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -49,6 +50,7 @@ public class IssueSearchToolbar extends JPanel {
     private final JComboBox<Board> boardSelector = new JComboBox<>(boardModel);
     private final JComboBox<Sprint> sprintSelector = new JComboBox<>(sprintModel);
     private final JTextField jqlPreviewField = new JTextField();
+    private final JCheckBox showWorklogMetricsCheckBox = new JCheckBox("Show worklog time & variance");
     private final JTextField jqlField = new JTextField(40);
     private final JLabel statusLabel = new JLabel(" ");
     private final JPanel cardPanel = new JPanel(new CardLayout(4, 2));
@@ -67,9 +69,8 @@ public class IssueSearchToolbar extends JPanel {
     private String currentSearchCard = CARD_SPRINT;
     private SprintContextListener sprintContextListener;
 
-    @FunctionalInterface
     public interface SprintContextListener {
-        void onSprintContextChanged(Sprint sprintOrNull);
+        void onSprintContextChanged(boolean sprintSearchMode, Sprint sprint, boolean worklogMetricsEnabled);
     }
 
     public void setSprintContextListener(SprintContextListener listener) {
@@ -114,6 +115,9 @@ public class IssueSearchToolbar extends JPanel {
         boardSelector.addActionListener(e -> onBoardSelected());
         sprintSelector.setRenderer(new SprintListCellRenderer());
         sprintSelector.addActionListener(e -> onSprintSelected());
+        showWorklogMetricsCheckBox.setToolTipText(
+                "Load worklogs for all issues in the results table (Total logged, Sprint logged, Variance)");
+        showWorklogMetricsCheckBox.addActionListener(e -> notifySprintContextChanged());
 
         loadBoards();
     }
@@ -140,11 +144,10 @@ public class IssueSearchToolbar extends JPanel {
         if (sprintContextListener == null) {
             return;
         }
-        if (CARD_JQL.equals(currentSearchCard)) {
-            sprintContextListener.onSprintContextChanged(null);
-            return;
-        }
-        sprintContextListener.onSprintContextChanged((Sprint) sprintSelector.getSelectedItem());
+        boolean sprintSearchMode = CARD_SPRINT.equals(currentSearchCard);
+        Sprint sprint = sprintSearchMode ? (Sprint) sprintSelector.getSelectedItem() : null;
+        boolean worklogMetrics = sprintSearchMode && showWorklogMetricsCheckBox.isSelected();
+        sprintContextListener.onSprintContextChanged(sprintSearchMode, sprint, worklogMetrics);
     }
 
     private JPanel createSprintPanel() {
@@ -162,9 +165,13 @@ public class IssueSearchToolbar extends JPanel {
         preview.add(new JLabel("JQL:"), BorderLayout.WEST);
         preview.add(jqlPreviewField, BorderLayout.CENTER);
 
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        panel.add(selectors);
-        panel.add(preview);
+        JPanel metricsRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        metricsRow.add(showWorklogMetricsCheckBox);
+
+        JPanel panel = new JPanel(new BorderLayout(4, 0));
+        panel.add(selectors, BorderLayout.NORTH);
+        panel.add(preview, BorderLayout.CENTER);
+        panel.add(metricsRow, BorderLayout.SOUTH);
         return panel;
     }
 
@@ -383,6 +390,7 @@ public class IssueSearchToolbar extends JPanel {
                         setStatus("Search failed.");
                     } else {
                         SearchResultManager.getInstance().applyResults(results);
+                        notifySprintContextChanged();
                         int count = results.getIssues().size();
                         setStatus(count + (count == 1 ? " issue" : " issues") + " found.");
                     }
@@ -417,6 +425,8 @@ public class IssueSearchToolbar extends JPanel {
         boardSelector.setEnabled(enabled && !jqlMode);
         sprintSelector.setEnabled(enabled && !jqlMode);
         jqlPreviewField.setEnabled(enabled && !jqlMode);
+        showWorklogMetricsCheckBox.setEnabled(enabled && !jqlMode);
+        showWorklogMetricsCheckBox.setVisible(!jqlMode);
         jqlField.setEnabled(enabled && jqlMode);
         if (jqlSearchButton != null) {
             jqlSearchButton.setEnabled(enabled && jqlMode);

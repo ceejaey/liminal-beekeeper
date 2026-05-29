@@ -2,6 +2,7 @@ package uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.model;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import uk.co.aduffy.vibeless.liminalbeekeeper.util.WorklogTimeFormat;
 
 public class ContributorSummaryTableModel extends GenericModel<ContributorSummary> {
 
@@ -19,19 +20,7 @@ public class ContributorSummaryTableModel extends GenericModel<ContributorSummar
 	protected void defineColumns() {
 		addColumn("Name", String.class, ContributorSummary::getDisplayName);
 		addColumn("Roles", String.class, ContributorSummary::getRolesLabel);
-		addColumn("Logged", String.class, c -> formatSeconds(c.getTotalSeconds()));
+		addColumn("Logged", String.class, c -> WorklogTimeFormat.formatSeconds(c.getTotalSeconds()));
 		addColumn("Entries", Integer.class, ContributorSummary::getEntryCount);
-	}
-
-	static String formatSeconds(long seconds) {
-		long hours = seconds / 3600;
-		long minutes = (seconds % 3600) / 60;
-		if (seconds == 0) {
-			return "—";
-		}
-		if (hours > 0) {
-			return hours + "h " + minutes + "m";
-		}
-		return minutes + "m";
 	}
 }

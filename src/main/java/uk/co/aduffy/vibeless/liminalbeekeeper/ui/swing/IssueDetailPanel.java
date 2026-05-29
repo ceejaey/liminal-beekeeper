@@ -56,6 +56,7 @@ import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.model.ContributorSummary;
 import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.model.ContributorSummaryTableModel;
 import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.model.IssueStatusTableModel;
 import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.model.WorklogTableModel;
+import uk.co.aduffy.vibeless.liminalbeekeeper.util.WorklogTimeFormat;
 
 public class IssueDetailPanel extends JPanel {
 
@@ -461,10 +462,10 @@ public class IssueDetailPanel extends JPanel {
 							.sum();
 					int withTime = (int) summary.stream().filter(c -> c.getTotalSeconds() > 0).count();
 					setHeadlineLabels(
-							"Total logged: " + formatSeconds(totalSeconds)
+							"Total logged: " + WorklogTimeFormat.formatSeconds(totalSeconds)
 									+ " · " + summary.size() + " people"
 									+ (withTime > 0 ? " · " + withTime + " with worklogs" : ""),
-							loaded.size() + " entries, " + formatSeconds(totalSeconds) + " logged");
+							loaded.size() + " entries, " + WorklogTimeFormat.formatSeconds(totalSeconds) + " logged");
 				} catch (Exception ex) {
 					setHeadlineLabels(" ", "Failed to load worklogs: " + ex.getMessage());
 				}
@@ -477,18 +478,6 @@ public class IssueDetailPanel extends JPanel {
 		if (worklogWorker != null && !worklogWorker.isDone()) {
 			worklogWorker.cancel(true);
 		}
-	}
-
-	private static String formatSeconds(long seconds) {
-		long hours = seconds / 3600;
-		long minutes = (seconds % 3600) / 60;
-		if (hours > 0) {
-			return hours + "h " + minutes + "m";
-		}
-		if (seconds == 0) {
-			return "0m";
-		}
-		return minutes + "m";
 	}
 
 	private static String formatUser(User user) {

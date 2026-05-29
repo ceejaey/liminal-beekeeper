@@ -9,7 +9,11 @@ public class JiraConfiguration {
 	private String epicLinkFieldId = "customfield_10014";
 	/** Jira custom field id for Sprint (instance-specific). */
 	private String sprintFieldId = "customfield_10020";
-	
+	/** Jira custom field id for Story Points (instance-specific). Override in application-config.yaml. */
+	private String storyPointsFieldId = "customfield_10016";
+	/** Hours in one working day for converting worklog time to days. Override via jira.hoursPerDay in application-config.yaml. */
+	private int hoursPerDay = 7;
+
 	public JiraConfiguration() {
 	}
 	
@@ -46,5 +50,21 @@ public class JiraConfiguration {
 
 	public void setSprintFieldId(String sprintFieldId) {
 		this.sprintFieldId = sprintFieldId;
+	}
+
+	public String getStoryPointsFieldId() {
+		return storyPointsFieldId;
+	}
+
+	public void setStoryPointsFieldId(String storyPointsFieldId) {
+		this.storyPointsFieldId = storyPointsFieldId;
+	}
+
+	public int getHoursPerDay() {
+		return hoursPerDay;
+	}
+
+	public void setHoursPerDay(int hoursPerDay) {
+		this.hoursPerDay = hoursPerDay;
 	}
 }
