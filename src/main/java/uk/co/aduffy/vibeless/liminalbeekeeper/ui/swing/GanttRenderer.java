@@ -33,6 +33,7 @@ import net.atlassian.jira.api.model.Issue;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.Range;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.ScheduleGroup;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.ScheduledItem;
+import uk.co.aduffy.vibeless.liminalbeekeeper.util.DateRangeUtil;
 import uk.co.aduffy.vibeless.liminalbeekeeper.util.ObjectLoader;
 
 
@@ -42,7 +43,7 @@ public class GanttRenderer extends JComponent {
 
 	private Palette statusPalette = new Palette();
 	int rowHeight = 15;
-	private Range<Date> dateBounds;
+	private Range<Date> dateBounds = defaultDateBounds();
 	// Map<ScheduleGroup<Issue>, List<ScheduledItem>> seriesGrouping;
 	
 	SimpleDateFormat df = new SimpleDateFormat("dd/MM/yyyy");
@@ -52,6 +53,10 @@ public class GanttRenderer extends JComponent {
 	int labelWidth = 0;
 
     int dayWidth = 100;
+
+    private static Range<Date> defaultDateBounds() {
+        return DateRangeUtil.getWeekRangeForWeek(new Date());
+    }
 
 	public GanttRenderer() {
 		this(FXCollections.observableArrayList());
@@ -140,6 +145,9 @@ public class GanttRenderer extends JComponent {
         this.dateHeaderPanel.removeAll();
         this.dateHeaderPanel.setLayout(new BoxLayout(this.dateHeaderPanel, BoxLayout.LINE_AXIS));
 
+        if (GanttRenderer.this.dateBounds == null) {
+            return;
+        }
 
         Calendar c = Calendar.getInstance();
         c.setTime(GanttRenderer.this.dateBounds.getLower());
@@ -207,7 +215,12 @@ public class GanttRenderer extends JComponent {
 
         public void setExents() {
             if (GanttRenderer.this.data == null || GanttRenderer.this.data.isEmpty()) {
-                GanttRenderer.this.dateBounds = null;
+                GanttRenderer.this.dateBounds = defaultDateBounds();
+                int maxWidth = (int) (calculateDifferenceBetween(GanttRenderer.this.dateBounds, Calendar.HOUR) * dayWidth);
+                int totalHeight = GanttRenderer.this.rowHeight + 4;
+                this.setPreferredSize(new Dimension(maxWidth, totalHeight));
+                this.setMinimumSize(new Dimension(maxWidth + 2, totalHeight));
+                this.setSize(maxWidth + 2, totalHeight);
                 return;
             }
             
