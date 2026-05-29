@@ -322,8 +322,9 @@ public class GanttRenderer extends JComponent {
             }
 
             GanttRenderer.this.dataExtent = computeDataExtent();
-            GanttRenderer.this.dateBounds = DateRangeUtil.resolveVisibleBounds(
+            Range<Date> resolved = DateRangeUtil.resolveVisibleBounds(
                     GanttRenderer.this.dataExtent, GanttRenderer.this.viewportBounds);
+            GanttRenderer.this.dateBounds = DateRangeUtil.toDayRange(resolved);
 
             labelWidth = 0;
             for (ScheduleGroup<Issue> series : GanttRenderer.this.data) {
@@ -435,9 +436,11 @@ public class GanttRenderer extends JComponent {
                     continue;
                 }
                 int w = calculateWidth(clipped);
-                int xOffSet = gridXOffSet + (((int)calculateDifferenceBetween(
-                        new Range<>(dateBounds.getLower(), clipped.getLower()), Calendar.DATE)) * dayWidth);
-    
+                Date gridOrigin = DateRangeUtil.startOfDay(dateBounds.getLower());
+                double dayFraction = calculateDifferenceBetween(
+                        new Range<>(gridOrigin, clipped.getLower()), Calendar.DATE);
+                int xOffSet = gridXOffSet + (int) (dayFraction * dayWidth);
+
                 Color base = getColor(item);
                 Color top = base.brighter();
                 Color bottom = base.darker();
