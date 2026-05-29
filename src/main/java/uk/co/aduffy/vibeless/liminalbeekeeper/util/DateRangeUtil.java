@@ -187,7 +187,7 @@ public final class DateRangeUtil {
      * @param calendarfield Calendar field to calculate (e.g. Calendar.SECOND)
      * @return difference in specified unit
      */
-    public static double calculateDifferenceInDays(Range<Date> dateRange, Integer calendarfield) {
+    public static double calculateDifferenceBetween(Range<Date> dateRange, Integer calendarfield) {
         double diff = dateRange.getUpper().getTime() - dateRange.getLower().getTime();
 
         switch (calendarfield) {

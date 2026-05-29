@@ -72,7 +72,7 @@ public class SearchResultManager {
                 scheduleGroup.setData(i);
 
 
-                Issue issue = IssueService.fetchIssueHistory(i.getId());
+                Issue issue = IssueService.fetchIssueHistory(i.getKey());
                 System.out.println("Details for: " + issue.getKey());
                 List<ChangeLog> histories = issue.getChangelog().getHistories();
                 histories.sort(new NullSafeComparator<ChangeLog>(false){
@@ -128,6 +128,17 @@ public class SearchResultManager {
 
     public ObservableList<ScheduleGroup<Issue>> getDatedItems() {
         return this.datedItems;
+    }
+
+    public List<ScheduledItem> getHistoryFor(Object newValue) {
+        if (this.datedItems!=null) {
+            for (ScheduleGroup<Issue> group: this.datedItems) {
+                if (group.getData().equals(newValue)) {
+                    return group.getItems();
+                }
+            }
+        }        
+        return new ArrayList<>();
     }   
 
 }

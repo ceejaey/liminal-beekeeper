@@ -29,7 +29,9 @@ import net.atlassian.jira.api.model.Issue;
 import net.atlassian.jira.api.model.IssueStatus;
 import net.atlassian.jira.api.model.Sprint;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.SearchResultManager;
+import uk.co.aduffy.vibeless.liminalbeekeeper.domain.ScheduledItem;
 import uk.co.aduffy.vibeless.liminalbeekeeper.service.atlassian.jira.AtlassianService;
+import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.model.IssueStatusTableModel;
 import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.model.IssueTableModel;
 import uk.co.aduffy.vibeless.liminalbeekeeper.util.ObjectLoader;
 
@@ -42,9 +44,10 @@ public class ApplicationView extends JComponent {
     JTextField jqlField = new JTextField();
 
     private Issue selectedIssue;
-
+    ObservableList<ScheduledItem> items = FXCollections.observableArrayList();
 
     private void selectIssue(Issue issue) {
+        System.out.println("Selecting Issue: " + issue);
         Issue old = this.selectedIssue;
         this.selectedIssue = issue;
         this.firePropertyChange("selectedIssue", old, issue);
@@ -56,15 +59,32 @@ public class ApplicationView extends JComponent {
     
         this.add(this.createControlBar(), BorderLayout.NORTH);
         this.add(this.createResultArea(), BorderLayout.CENTER);
-        
+        this.add(this.createDetailsPanel(), BorderLayout.EAST);
+    }
+
+    private JComponent createDetailsPanel() {
+    
         JTextArea selectedIssueArea = new JTextArea();
         this.addPropertyChangeListener("selectedIssue", e -> {
+            System.out.println("Selected Issue: " + e.getNewValue());
             if (e.getNewValue() == null) {
                 selectedIssueArea.setText("");
+                items.clear();
             } else {
                 try {
                     String json = ObjectLoader.toJSON(e.getNewValue());
                     selectedIssueArea.setText(json);
+
+                    items.clear();
+                    Issue issue = (Issue)e.getNewValue();
+                    System.out.println("Getting history for: " + issue.getKey());
+                    List<ScheduledItem> history = SearchResultManager.getInstance().getHistoryFor(e.getNewValue());
+                    items.addAll(history);
+                    System.out.println("History: " + history.size());
+                    for (ScheduledItem item: history) {
+                        System.out.println("Item: " + item.getTitle() + " - " + item.getRange().getLower() + " - " + item.getRange().getUpper());
+                    }
+                    
                 } catch (Exception ex) {
                     ex.printStackTrace();
                 }
@@ -73,8 +93,13 @@ public class ApplicationView extends JComponent {
         selectedIssueArea.setEditable(false);
         selectedIssueArea.setLineWrap(true);
         selectedIssueArea.setWrapStyleWord(true);
-        selectedIssueArea.setPreferredSize(new Dimension(500, 250));
-        this.add(new JScrollPane(selectedIssueArea), BorderLayout.EAST);
+
+        JPanel panel = new JPanel(new BorderLayout());
+
+        panel.add(new JScrollPane(selectedIssueArea), BorderLayout.CENTER);
+        panel.add(new JScrollPane(new JTable(new IssueStatusTableModel(items))), BorderLayout.SOUTH);
+
+        return panel;
     }
 
     private JComponent createControlBar() {
@@ -124,12 +149,10 @@ public class ApplicationView extends JComponent {
 
     private JComponent createResultArea() {
         JTable jTable = new JTable(issueModel);
-        // GanttView ganttView = new GanttView(SearchResultManager.getInstance().getDatedItems());
-        GanttRenderer ganttView = new GanttRenderer(SearchResultManager.getInstance().getDatedItems());
+        JComponent ganttView = new GanttRenderer(SearchResultManager.getInstance().getDatedItems());
 
 
         JSplitPane resultPanel = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
-        JScrollPane jScrollPane = new JScrollPane(ganttView);
         jTable.setPreferredScrollableViewportSize(new Dimension(500,250));
         jTable.setDefaultRenderer(IssueStatus.class, new GenericRenderer() {
             @Override
@@ -144,18 +167,16 @@ public class ApplicationView extends JComponent {
         });
         jTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         jTable.getSelectionModel().addListSelectionListener(e -> {
-            if (e.getValueIsAdjusting()) {
-                return;
-            }
+            System.out.println("Selected Row: " + jTable.getSelectedRow());
             if (jTable.getSelectedRow() == -1) {
                 this.selectIssue(null);
             } else{
-                this.selectIssue(issueModel.getElementAt(e.getFirstIndex()));
+                this.selectIssue(issueModel.getElementAt(jTable.getSelectedRow()));
             }
         });
 
         resultPanel.setTopComponent(new JScrollPane(jTable));
-        resultPanel.setBottomComponent(jScrollPane);
+        resultPanel.setBottomComponent(ganttView);
         return resultPanel;
     }
 

@@ -1,5 +1,6 @@
 package uk.co.aduffy.vibeless.liminalbeekeeper;
 
+import java.awt.SplashScreen;
 import java.io.IOException;
 
 import javax.swing.JFrame;
@@ -12,26 +13,19 @@ import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.ApplicationProp
 import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.ApplicationView;
 
 public class Main {
-
     public static void main(String[] args) {
         try {
             ApplicationProperties.initialise();
 
-
             // Always launch Swing applications on the Event Dispatch Thread
-            SwingUtilities.invokeLater(() -> createAndShowGUI());
+            SwingUtilities.invokeLater(Main::createAndShowGUI);
         } catch (JsonParseException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         } catch (JsonMappingException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         } catch (IOException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
-        }
-
-
+        } 
     }
 
     private static void createAndShowGUI() {
@@ -42,8 +36,15 @@ public class Main {
         frame.getContentPane().add(new ApplicationView());
 
         // Set frame size and make it visible
-        frame.setSize(300, 200);
+        // frame.setSize(300, 200);
+        frame.pack();
         frame.setLocationRelativeTo(null); // center on screen
         frame.setVisible(true);
+
+        // Close the Java splash screen once the main UI is visible
+        SplashScreen splash = SplashScreen.getSplashScreen();
+        if (splash != null) {
+            splash.close();
+        }
     }
 }
