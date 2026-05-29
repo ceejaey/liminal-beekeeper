@@ -11,6 +11,8 @@ import javax.swing.Icon;
  */
 public enum FontAwesomeIcon {
 
+    FA_ANGLES_LEFT('\uf100'),
+    FA_ANGLES_RIGHT('\uf101'),
     FA_CALENDAR_DAYS('\uf073'),
     FA_CODE('\uf121'),
     FA_PENCIL('\uf303'),

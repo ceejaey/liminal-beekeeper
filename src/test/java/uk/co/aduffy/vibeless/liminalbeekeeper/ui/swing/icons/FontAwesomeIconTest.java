@@ -28,6 +28,13 @@ class FontAwesomeIconTest {
     }
 
     @Test
+    void detailPanelToggleIcons_returnExpectedDimensions() {
+        FontAwesomeFonts.ensureLoaded();
+        assertEquals(14, FontAwesomeIcon.FA_ANGLES_LEFT.getIcon(14).getIconWidth());
+        assertEquals(14, FontAwesomeIcon.FA_ANGLES_RIGHT.getIcon(14).getIconHeight());
+    }
+
+    @Test
     void paintIcon_drawsVisibleGlyph() {
         FontAwesomeFonts.ensureLoaded();
         Icon icon = FontAwesomeIcon.FA_PENCIL.getIcon(16);

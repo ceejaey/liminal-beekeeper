@@ -1,6 +1,7 @@
 package uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -37,6 +38,7 @@ public class IssueDetailPanel extends JPanel {
 
     public IssueDetailPanel() {
         super(new BorderLayout());
+        setPreferredSize(new Dimension(360, 0));
 
         selectedIssueArea.setEditable(false);
         selectedIssueArea.setLineWrap(true);
@@ -109,7 +111,29 @@ public class IssueDetailPanel extends JPanel {
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        loadWorklogs(issue.getKey());
+        if (isVisible()) {
+            loadWorklogs(issue.getKey());
+        } else {
+            cancelWorklogWorker();
+            worklogs.clear();
+            worklogTotalLabel.setText(" ");
+        }
+    }
+
+    @Override
+    public void setVisible(boolean visible) {
+        boolean wasVisible = isVisible();
+        super.setVisible(visible);
+        if (!visible) {
+            cancelWorklogWorker();
+            return;
+        }
+        if (!wasVisible) {
+            Issue issue = getSelectedIssue();
+            if (issue != null) {
+                loadWorklogs(issue.getKey());
+            }
+        }
     }
 
     private void loadWorklogs(String issueKey) {
@@ -125,6 +149,9 @@ public class IssueDetailPanel extends JPanel {
 
             @Override
             protected void done() {
+                if (isCancelled()) {
+                    return;
+                }
                 try {
                     List<Worklog> loaded = get();
                     worklogs.setAll(loaded);
