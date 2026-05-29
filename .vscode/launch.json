@@ -14,7 +14,7 @@
             "type": "java",
             "name": "Main",
             "request": "launch",
-            "mainClass": "uk.co.aduffy.vibeless.liminalbeekeeper.Main",
+            "mainClass": "uk.co.aduffy.devtooling.liminalbeekeeper.Main",
             "projectName": "liminal-beekeeper",
             "vmArgs": "-splash:splash.png"
         },
@@ -22,14 +22,14 @@
             "type": "java",
             "name": "ProjectLister",
             "request": "launch",
-            "mainClass": "uk.co.aduffy.vibeless.liminalbeekeeper.ProjectLister",
+            "mainClass": "uk.co.aduffy.devtooling.liminalbeekeeper.ProjectLister",
             "projectName": "liminal-beekeeper"
         },
         {
             "type": "java",
             "name": "JiraBoard",
             "request": "launch",
-            "mainClass": "uk.co.aduffy.vibeless.liminalbeekeeper.service.atlassian.jira.JiraBoard",
+            "mainClass": "uk.co.aduffy.devtooling.liminalbeekeeper.service.atlassian.jira.JiraBoard",
             "projectName": "liminal-beekeeper"
         }
     ]

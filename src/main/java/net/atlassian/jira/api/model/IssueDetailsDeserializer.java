@@ -11,8 +11,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 
-import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.ApplicationProperties;
-import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.JiraConfiguration;
+import uk.co.aduffy.devtooling.liminalbeekeeper.application.config.ApplicationProperties;
+import uk.co.aduffy.devtooling.liminalbeekeeper.application.config.JiraConfiguration;
 
 /**
  * Deserializes issue fields and maps tenant-specific custom field ids (epic link, sprint, story points)

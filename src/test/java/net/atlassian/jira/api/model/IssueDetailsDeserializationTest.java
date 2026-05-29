@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import com.google.gson.Gson;
 
 import net.atlassian.jira.api.model.adf.AdfTextExtractor;
-import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.ApplicationProperties;
+import uk.co.aduffy.devtooling.liminalbeekeeper.application.config.ApplicationProperties;
 
 class IssueDetailsDeserializationTest {
 
