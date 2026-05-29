@@ -20,6 +20,7 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.JToggleButton;
 import javax.swing.ListCellRenderer;
+import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
 import javax.swing.border.TitledBorder;
 
@@ -32,6 +33,7 @@ import uk.co.aduffy.vibeless.liminalbeekeeper.application.SearchResultManager;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.SearchResults;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.ApplicationProperties;
 import uk.co.aduffy.vibeless.liminalbeekeeper.service.atlassian.jira.AtlassianService;
+import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.icons.FontAwesomeIcon;
 
 public class IssueSearchToolbar extends JPanel {
 
@@ -40,6 +42,7 @@ public class IssueSearchToolbar extends JPanel {
     private static final int STATUS_MAX_LENGTH = 120;
     private static final String CARD_SPRINT = "sprint";
     private static final String CARD_JQL = "jql";
+    private static final int MODE_TOGGLE_ICON_SIZE = 14;
 
     private final DefaultComboBoxModel<Board> boardModel = new DefaultComboBoxModel<>();
     private final DefaultComboBoxModel<Sprint> sprintModel = new DefaultComboBoxModel<>();
@@ -82,18 +85,14 @@ public class IssueSearchToolbar extends JPanel {
 
         JToggleButton toggleButton = new JToggleButton("Sprint");
         toggleButton.setSelected(true);
-        toggleButton.addActionListener(e -> {
-            if (toggleButton.isSelected()) {
-            } else {
-            }
-        });
+        toggleButton.setHorizontalTextPosition(SwingConstants.RIGHT);
+        toggleButton.setIconTextGap(6);
+        updateModeToggle(toggleButton);
         toggleButton.addChangeListener(e -> {
+            updateModeToggle(toggleButton);
             if (toggleButton.isSelected()) {
-                toggleButton.setText("Sprint");
                 showSearchMode(CARD_SPRINT);
-
             } else {
-                toggleButton.setText("JQL");
                 showSearchMode(CARD_JQL);
             }
         });
@@ -117,6 +116,15 @@ public class IssueSearchToolbar extends JPanel {
         sprintSelector.addActionListener(e -> onSprintSelected());
 
         loadBoards();
+    }
+
+    private void updateModeToggle(JToggleButton toggle) {
+        boolean sprint = toggle.isSelected();
+        toggle.setText(sprint ? "Sprint" : "JQL");
+        toggle.setIcon(sprint
+                ? FontAwesomeIcon.FA_CALENDAR_DAYS.getIcon(MODE_TOGGLE_ICON_SIZE)
+                : FontAwesomeIcon.FA_CODE.getIcon(MODE_TOGGLE_ICON_SIZE));
+        toggle.setToolTipText(sprint ? "Search by board and sprint" : "Search by JQL");
     }
 
     private void showSearchMode(String cardName) {

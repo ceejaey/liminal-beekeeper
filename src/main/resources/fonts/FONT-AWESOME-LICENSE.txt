@@ -1,0 +1,8 @@
+Font Awesome Free 6.5.2
+
+Icons: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Fonts: SIL Open Font License 1.1 (https://scripts.sil.org/OFL)
+
+Full license: https://fontawesome.com/license/free
+
+Copyright (c) Fonticons, Inc.

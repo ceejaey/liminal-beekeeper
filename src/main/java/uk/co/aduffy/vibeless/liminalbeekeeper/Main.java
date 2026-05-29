@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.ApplicationProperties;
 import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.ApplicationView;
+import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.icons.FontAwesomeFonts;
 
 public class Main {
     public static void main(String[] args) {
@@ -29,6 +30,8 @@ public class Main {
     }
 
     private static void createAndShowGUI() {
+        FontAwesomeFonts.ensureLoaded();
+
         // Create the frame
         JFrame frame = new JFrame("Hello Beekeeper");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
