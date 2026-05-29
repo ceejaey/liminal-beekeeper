@@ -201,7 +201,7 @@ public class GanttPanelRenderer extends JComponent {
         
         while (c.getTime().before(dateBounds.getUpper())) {
             JLabel dateLabel = new JLabel(df.format(c.getTime()));
-            dateLabel.setToolTipText(new SimpleDateFormat("dd/MM/yyyy").format(GanttPanelRenderer.this.dateBounds.getLower()));
+            dateLabel.setToolTipText(df.format(c.getTime()));
 
             
             dateLabel.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY));
