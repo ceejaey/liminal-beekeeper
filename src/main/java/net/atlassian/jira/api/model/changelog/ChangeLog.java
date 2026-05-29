@@ -4,11 +4,15 @@ import java.util.Date;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+import net.atlassian.jira.api.model.User;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class ChangeLog {
 
 	private String id;
-	private Object author;
+	private User author;
 	private Date created;
 	private List<ChangeLogItem> items;
 
@@ -20,11 +24,11 @@ public class ChangeLog {
 		this.id = id;
 	}
 
-	public Object getAuthor() {
+	public User getAuthor() {
 		return author;
 	}
 
-	public void setAuthor(Object author) {
+	public void setAuthor(User author) {
 		this.author = author;
 	}
 
@@ -55,6 +59,7 @@ public class ChangeLog {
 		return false;
 	}
 
+	@JsonIgnoreProperties(ignoreUnknown = true)
 	public static class ChangeLogItem {
 		private String field;
 		private String fieldtype;

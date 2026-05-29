@@ -13,10 +13,14 @@ public class AtlassianService {
 	
 	// private final IssueBroker issueBroker;
 	private final IssueSearchService issueSearch;
+	private final IssueService issueService;
+	private final WorklogService worklogService;
 
 	public AtlassianService() {
 		// this.issueBroker = new IssueBroker(ApplicationProperties.CONFIG.getJira());
 		this.issueSearch = new IssueSearchService(ApplicationProperties.CONFIG.getJira());
+		this.issueService = new IssueService(ApplicationProperties.CONFIG.getJira());
+		this.worklogService = new WorklogService(ApplicationProperties.CONFIG.getJira());
 	}
 
 	// public IssueBroker getIssueBroker() {
@@ -25,6 +29,14 @@ public class AtlassianService {
 
 	public IssueSearchService getIssueSearch() {
 		return issueSearch;
+	}
+
+	public IssueService getIssueService() {
+		return issueService;
+	}
+
+	public WorklogService getWorklogService() {
+		return worklogService;
 	}
 
     public JiraBoardService getJiraBoardService() {

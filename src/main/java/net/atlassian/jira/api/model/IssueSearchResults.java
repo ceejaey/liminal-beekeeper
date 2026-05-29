@@ -2,6 +2,9 @@ package net.atlassian.jira.api.model;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class IssueSearchResults {
 
 	private String expand;// ": "names,schema",

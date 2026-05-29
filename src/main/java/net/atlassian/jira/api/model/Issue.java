@@ -1,5 +1,7 @@
 package net.atlassian.jira.api.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -10,6 +12,7 @@ import java.util.stream.Collectors;
 
 import net.atlassian.jira.api.model.changelog.IssueChangeLog;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Issue {
 
 	private String id;// ": "10002",
@@ -95,9 +98,25 @@ public class Issue {
 		return new ArrayList<>(issues.stream().map(s).collect(Collectors.toList()));
 	}
 
+	/**
+	 * Epic or parent issue key for grouping, when present on fields.
+	 */
+	public String getEpicOrParentKey() {
+		if (this.getFields() == null) {
+			return null;
+		}
+		if (this.getFields().getEpicLink() != null && this.getFields().getEpicLink().getKey() != null) {
+			return this.getFields().getEpicLink().getKey();
+		}
+		if (this.getFields().getParent() != null && this.getFields().getParent().getKey() != null) {
+			return this.getFields().getParent().getKey();
+		}
+		return null;
+	}
+
 	public Set<String> getBlockedBy() {
 		TreeSet<String> set = new TreeSet<>();
-		if (this.getFields().getIssuelinks()!=null) {
+		if (this.getFields() != null && this.getFields().getIssuelinks()!=null) {
 			this.getFields().getIssuelinks().forEach(l -> {
 				if (l.getInwardIssue() != null) {
 					if (!set.contains(l.getInwardIssue().getKey())) {
@@ -114,7 +133,7 @@ public class Issue {
 
 	public Set<String> getBlockCausedByMe() {
 		TreeSet<String> set = new TreeSet<>();
-		if (this.getFields().getIssuelinks()!=null) {
+		if (this.getFields() != null && this.getFields().getIssuelinks()!=null) {
 			this.getFields().getIssuelinks().forEach(l -> {
 				if (l.getOutwardIssue() != null) {
 					if ("blocks".equals(l.getType().getOutward())) {

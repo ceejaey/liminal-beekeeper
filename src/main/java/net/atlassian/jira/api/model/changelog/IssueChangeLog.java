@@ -2,6 +2,9 @@ package net.atlassian.jira.api.model.changelog;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class IssueChangeLog {
 
 	private Integer startAt;

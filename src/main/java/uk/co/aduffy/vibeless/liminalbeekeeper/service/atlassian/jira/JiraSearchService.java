@@ -12,10 +12,10 @@ import java.util.List;
 import org.slf4j.LoggerFactory;
 
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 
 import net.atlassian.jira.api.model.Issue;
 import net.atlassian.jira.api.model.IssueSearchResults;
+import net.atlassian.jira.api.model.JiraGson;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.JiraConfiguration;
 import uk.co.aduffy.vibeless.liminalbeekeeper.service.HTTPClient;
 
@@ -77,7 +77,7 @@ public class JiraSearchService {
 	public IssueSearchResults fetchPage(String url) throws IOException {
 		HttpURLConnection response = new HTTPClient(getConfig()).getConnection(url);
 		if (HttpURLConnection.HTTP_OK == response.getResponseCode()) {
-			Gson g = new GsonBuilder().setPrettyPrinting().create();
+			Gson g = JiraGson.createBuilder().setPrettyPrinting().create();
 			
 			StringBuilder responseBody = new StringBuilder();
 			try (BufferedReader br = new BufferedReader(new InputStreamReader(response.getInputStream()))) {

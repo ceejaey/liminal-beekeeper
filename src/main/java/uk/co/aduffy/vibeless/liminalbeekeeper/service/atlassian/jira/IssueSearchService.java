@@ -9,10 +9,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 
 import net.atlassian.jira.api.model.Issue;
 import net.atlassian.jira.api.model.IssueSearchResults;
+import net.atlassian.jira.api.model.JiraGson;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.JiraConfiguration;
 import uk.co.aduffy.vibeless.liminalbeekeeper.service.HTTPClient;
 
@@ -90,7 +90,7 @@ public class IssueSearchService {
 					"Failed to execute JQL search. HTTP status: " + statusCode + " Body: " + response.body());
 		}
 
-		Gson gson = new GsonBuilder().create();
+		Gson gson = JiraGson.create();
 		String responseBody = response.body();
 		LoggerFactory.getLogger(IssueSearchService.class).info("Response: {}", responseBody);
 		return gson.fromJson(response.body(), IssueSearchResults.class);

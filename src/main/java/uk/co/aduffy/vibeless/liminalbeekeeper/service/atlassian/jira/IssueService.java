@@ -8,9 +8,9 @@ import java.net.HttpURLConnection;
 import org.slf4j.LoggerFactory;
 
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 
 import net.atlassian.jira.api.model.Issue;
+import net.atlassian.jira.api.model.JiraGson;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.CacheManager;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.ApplicationProperties;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.JiraConfiguration;
@@ -34,7 +34,7 @@ public class IssueService {
 		
 		HttpURLConnection response = new HTTPClient(getConfig()).getConnection(url);
 		if (HttpURLConnection.HTTP_OK == response.getResponseCode()) {
-			Gson g = new GsonBuilder().setPrettyPrinting().create();
+			Gson g = JiraGson.createBuilder().setPrettyPrinting().create();
 			
 			StringBuilder responseBody = new StringBuilder();
 			try (BufferedReader br = new BufferedReader(new InputStreamReader(response.getInputStream()))) {
@@ -76,7 +76,7 @@ public class IssueService {
 
 		HttpURLConnection response = new HTTPClient(ApplicationProperties.CONFIG.getJira()).getConnection(url);
 		if (HttpURLConnection.HTTP_OK == response.getResponseCode()) {
-			Gson g = new GsonBuilder().setPrettyPrinting().create();
+			Gson g = JiraGson.createBuilder().setPrettyPrinting().create();
 
 			StringBuilder responseBody = new StringBuilder();
 			try (BufferedReader br = new BufferedReader(new InputStreamReader(response.getInputStream()))) {
@@ -107,7 +107,7 @@ public class IssueService {
 		System.out.println("Fetching: " + url);
 		HttpURLConnection response = new HTTPClient(ApplicationProperties.CONFIG.getJira()).getConnection(url);
 		if (HttpURLConnection.HTTP_OK == response.getResponseCode()) {
-			Gson g = new GsonBuilder().setPrettyPrinting().create();
+			Gson g = JiraGson.createBuilder().setPrettyPrinting().create();
 
 			StringBuilder responseBody = new StringBuilder();
 			try (BufferedReader br = new BufferedReader(new InputStreamReader(response.getInputStream()))) {

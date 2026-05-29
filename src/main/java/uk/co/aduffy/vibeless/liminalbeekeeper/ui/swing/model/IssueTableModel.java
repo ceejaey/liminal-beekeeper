@@ -4,6 +4,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import net.atlassian.jira.api.model.Issue;
 import net.atlassian.jira.api.model.IssueStatus;
+import net.atlassian.jira.api.model.User;
 
 public class IssueTableModel extends GenericModel<Issue> {
 
@@ -23,7 +24,7 @@ public class IssueTableModel extends GenericModel<Issue> {
         this.addColumn("Key", String.class, issue -> issue.getKey());
         this.addColumn("Summary", String.class, issue -> issue.getFields().getSummary());
         this.addColumn("Status", IssueStatus.class, issue -> issue.getFields().getStatus());
-        this.addColumn("Assignee", Object.class, issue -> issue.getFields().getAssignee());
+        this.addColumn("Assignee", User.class, issue -> issue.getFields().getAssignee());
     }
 
     @Override
