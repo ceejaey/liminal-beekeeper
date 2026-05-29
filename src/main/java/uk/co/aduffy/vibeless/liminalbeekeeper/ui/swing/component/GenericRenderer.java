@@ -1,4 +1,4 @@
-package uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing;
+package uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.component;
 
 import java.awt.Component;
 

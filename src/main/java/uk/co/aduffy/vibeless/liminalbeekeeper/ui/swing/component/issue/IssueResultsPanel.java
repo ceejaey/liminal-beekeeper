@@ -1,4 +1,4 @@
-package uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing;
+package uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.component.issue;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -15,6 +15,9 @@ import net.atlassian.jira.api.model.IssueStatus;
 import net.atlassian.jira.api.model.Sprint;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.IssueWorklogMetricsCache;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.SearchResultManager;
+import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.component.GenericRenderer;
+import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.component.gantt.GanttRenderer;
+import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.component.gantt.GanttToolbar;
 import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.model.IssueTableModel;
 
 public class IssueResultsPanel extends JPanel {

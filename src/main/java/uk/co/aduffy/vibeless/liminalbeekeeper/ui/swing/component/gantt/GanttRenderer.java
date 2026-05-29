@@ -1,4 +1,4 @@
-package uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing;
+package uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.component.gantt;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -36,6 +36,7 @@ import net.atlassian.jira.api.model.Issue;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.Range;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.ScheduleGroup;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.ScheduledItem;
+import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.Palette;
 import uk.co.aduffy.vibeless.liminalbeekeeper.util.DateRangeUtil;
 import uk.co.aduffy.vibeless.liminalbeekeeper.util.ObjectLoader;
 

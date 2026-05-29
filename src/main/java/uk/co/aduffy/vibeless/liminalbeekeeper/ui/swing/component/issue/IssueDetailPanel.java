@@ -1,4 +1,4 @@
-package uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing;
+package uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.component.issue;
 
 import java.awt.BorderLayout;
 import java.awt.Container;
@@ -50,6 +50,7 @@ import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.ApplicationProp
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.ScheduledItem;
 import uk.co.aduffy.vibeless.liminalbeekeeper.service.atlassian.jira.AtlassianService;
 import uk.co.aduffy.vibeless.liminalbeekeeper.service.atlassian.jira.JiraUrls;
+import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.component.GenericRenderer;
 import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.icons.FontAwesomeIcon;
 import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.model.ContributorAggregator;
 import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.model.ContributorSummary;

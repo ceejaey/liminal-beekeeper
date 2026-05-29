@@ -1,4 +1,4 @@
-package uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing;
+package uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.component.issue;
 
 import java.awt.BorderLayout;
 import java.awt.CardLayout;

@@ -13,8 +13,8 @@ import net.atlassian.jira.api.model.Issue;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.Range;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.ScheduleGroup;
 import uk.co.aduffy.vibeless.liminalbeekeeper.domain.ScheduledItem;
-import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.GanttPanelRenderer;
-import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.GanttRenderer;
+import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.component.gantt.GanttPanelRenderer;
+import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.component.gantt.GanttRenderer;
 
 public class GanttDemo {
     

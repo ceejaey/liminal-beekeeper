@@ -11,6 +11,9 @@ import javax.swing.JToggleButton;
 import javax.swing.SwingUtilities;
 
 import net.atlassian.jira.api.model.Issue;
+import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.component.issue.IssueDetailPanel;
+import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.component.issue.IssueResultsPanel;
+import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.component.issue.IssueSearchToolbar;
 import uk.co.aduffy.vibeless.liminalbeekeeper.ui.swing.icons.FontAwesomeIcon;
 
 public class ApplicationView extends JComponent {
