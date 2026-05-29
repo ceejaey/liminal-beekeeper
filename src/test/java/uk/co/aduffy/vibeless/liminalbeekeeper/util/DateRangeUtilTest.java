@@ -90,4 +90,30 @@ class DateRangeUtilTest {
         assertNull(DateRangeUtil.clipToBounds(null, range));
         assertNull(DateRangeUtil.clipToBounds(range, null));
     }
+
+    @Test
+    void getWeekRangeForWeek_spansMondayThroughSunday() throws ParseException {
+        Date wednesday = DF.parse("2026-03-11 12:00");
+        Range<Date> week = DateRangeUtil.getWeekRangeForWeek(wednesday);
+
+        Calendar c = Calendar.getInstance();
+        c.setTime(week.getLower());
+        assertEquals(Calendar.MONDAY, c.get(Calendar.DAY_OF_WEEK));
+        assertEquals(9, c.get(Calendar.DAY_OF_MONTH));
+
+        c.setTime(week.getUpper());
+        assertEquals(Calendar.SUNDAY, c.get(Calendar.DAY_OF_WEEK));
+        assertEquals(15, c.get(Calendar.DAY_OF_MONTH));
+    }
+
+    @Test
+    void getWeekRangeForWeek_excludesWeekendWhenRequested() throws ParseException {
+        Date wednesday = DF.parse("2026-03-11 12:00");
+        Range<Date> week = DateRangeUtil.getWeekRangeForWeek(wednesday, false);
+
+        Calendar c = Calendar.getInstance();
+        c.setTime(week.getUpper());
+        assertEquals(Calendar.FRIDAY, c.get(Calendar.DAY_OF_WEEK));
+        assertEquals(13, c.get(Calendar.DAY_OF_MONTH));
+    }
 }

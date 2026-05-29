@@ -16,6 +16,9 @@ package uk.co.aduffy.vibeless.liminalbeekeeper.util.comparator;
  */
 public class GenericComparator<T extends Comparable<T>> extends NullSafeComparator<T> {
 
+    /**
+     * Constructs a GenericComparator with null values ordered last.
+     */
     public GenericComparator() {
         super(false);
     }

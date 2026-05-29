@@ -135,18 +135,20 @@ public final class DateRangeUtil {
     }
 
     /**
-     * Returns the first date after the given date corresponding to the specified day of week.
+     * Returns the same date or the next calendar date on or after {@code date} that falls on
+     * {@code calendarDayField} (e.g. {@link Calendar#SUNDAY}).
      *
      * @param date             the reference date
-     * @param calendarDayField the Calendar day constant
-     * @return the next date matching the specified day
+     * @param calendarDayField the {@link Calendar} day-of-week constant
+     * @return the matching day on or after {@code date}
      */
     public static Date getFirstDateForDayAfterDate(Date date, Integer calendarDayField) {
         Calendar c = Calendar.getInstance();
         c.setFirstDayOfWeek(Calendar.MONDAY);
         c.setTime(date);
 
-        int days = 7 - (calendarDayField % 7);
+        int current = c.get(Calendar.DAY_OF_WEEK);
+        int days = (calendarDayField - current + 7) % 7;
         c.add(Calendar.DAY_OF_YEAR, days);
 
         return c.getTime();
@@ -164,18 +166,42 @@ public final class DateRangeUtil {
         return Math.abs(milis2 - milis1);
     }
 
+    /**
+     * Calculates the absolute difference in seconds between the bounds of the given range.
+     *
+     * @param dateRange the date range
+     * @return difference in seconds
+     */
     public static double calculateDifferenceInSeconds(Range<Date> dateRange) {
         return calculateDifferenceInMilliSeconds(dateRange) / 1000;
     }
 
+    /**
+     * Calculates the absolute difference in minutes between the bounds of the given range.
+     *
+     * @param dateRange the date range
+     * @return difference in minutes
+     */
     public static double calculateDifferenceInMinutes(Range<Date> dateRange) {
         return calculateDifferenceInSeconds(dateRange) / 60;
     }
 
+    /**
+     * Calculates the absolute difference in hours between the bounds of the given range.
+     *
+     * @param dateRange the date range
+     * @return difference in hours
+     */
     public static double calculateDifferenceInHours(Range<Date> dateRange) {
         return calculateDifferenceInMinutes(dateRange) / 60;
     }
 
+    /**
+     * Calculates the absolute difference in days between the bounds of the given range.
+     *
+     * @param dateRange the date range
+     * @return difference in days
+     */
     public static double calculateDifferenceInDays(Range<Date> dateRange) {
         return calculateDifferenceInHours(dateRange) / 24;
     }
@@ -263,6 +289,9 @@ public final class DateRangeUtil {
 
     /**
      * Returns the start of the calendar day for the given instant.
+     *
+     * @param date the instant, or {@code null}
+     * @return start of day, or {@code null} if {@code date} is {@code null}
      */
     public static Date startOfDay(Date date) {
         if (date == null) {
@@ -279,6 +308,9 @@ public final class DateRangeUtil {
 
     /**
      * Returns the end of the calendar day for the given instant.
+     *
+     * @param date the instant, or {@code null}
+     * @return end of day, or {@code null} if {@code date} is {@code null}
      */
     public static Date endOfDay(Date date) {
         if (date == null) {
@@ -295,6 +327,9 @@ public final class DateRangeUtil {
 
     /**
      * Normalizes both ends of a range to calendar-day boundaries.
+     *
+     * @param range the range to normalize
+     * @return a day-aligned range, or the original value if null or incomplete
      */
     public static Range<Date> toDayRange(Range<Date> range) {
         if (range == null || range.getLower() == null || range.getUpper() == null) {
@@ -305,6 +340,10 @@ public final class DateRangeUtil {
 
     /**
      * Normalizes sprint-style start/end dates to a day-aligned range.
+     *
+     * @param start range lower bound
+     * @param end   range upper bound
+     * @return a day-aligned range, or {@code null} if either bound is {@code null}
      */
     public static Range<Date> toDayRange(Date start, Date end) {
         if (start == null || end == null) {
@@ -315,6 +354,10 @@ public final class DateRangeUtil {
 
     /**
      * Returns the range to render: viewport when set, otherwise the full data extent.
+     *
+     * @param dataExtent full data bounds
+     * @param viewport   optional visible window
+     * @return {@code viewport} when non-null, otherwise {@code dataExtent}
      */
     public static Range<Date> resolveVisibleBounds(Range<Date> dataExtent, Range<Date> viewport) {
         if (viewport != null) {
@@ -325,6 +368,10 @@ public final class DateRangeUtil {
 
     /**
      * Returns the intersection of {@code inner} with {@code outer}, or {@code null} if they do not overlap.
+     *
+     * @param inner the range to clip
+     * @param outer the bounding range
+     * @return the overlapping range, or {@code null} if inputs are incomplete or disjoint
      */
     public static Range<Date> clipToBounds(Range<Date> inner, Range<Date> outer) {
         if (inner == null || outer == null

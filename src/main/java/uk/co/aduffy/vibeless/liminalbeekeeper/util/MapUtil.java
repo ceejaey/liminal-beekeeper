@@ -88,6 +88,9 @@ public final class MapUtil {
      */
     public static <T> List<List<T>> createBatch(Collection<T> items, int batchSize) {
         List<List<T>> batches = new ArrayList<>();
+        if (batchSize < 1) {
+            throw new IllegalArgumentException("batchSize must be at least 1");
+        }
         if (items != null && !items.isEmpty()) {
             List<T> currentBatch = new ArrayList<>();
             int i = 0;

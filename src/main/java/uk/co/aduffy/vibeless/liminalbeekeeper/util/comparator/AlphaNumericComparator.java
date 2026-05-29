@@ -10,8 +10,9 @@ import java.util.regex.Pattern;
  * splitting input into numeric and non-numeric chunks to produce
  * natural sorting order (e.g. "file2" &lt; "file10").
  *
- * <p>This implementation handles locale-specific decimal separators,
- * allowing comparison of numbers with decimal points appropriately.</p>
+ * <p>This implementation handles locale-specific decimal separators for numeric chunks.
+ * Decimal segments are compared as {@code double} values, so version-like strings such as
+ * {@code 1.10} and {@code 1.2} may not sort as semantic version numbers.</p>
  *
  * <p>Example usage:</p>
  * <pre>{@code

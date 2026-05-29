@@ -1,10 +1,25 @@
 package uk.co.aduffy.vibeless.liminalbeekeeper.util;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
+/**
+ * Utility for computing digests of strings, used for stable cache keys and identifiers.
+ */
 public class HashUtil {
 
+    private HashUtil() {
+        // Prevent instantiation
+    }
+
+    /**
+     * Returns the MD5 hex digest of the given string, using UTF-8 encoding.
+     *
+     * @param jql the input text to hash
+     * @return lowercase hexadecimal digest
+     * @throws RuntimeException if the MD5 algorithm is not available
+     */
     public static String hash(String jql) {
         try {
             MessageDigest md = MessageDigest.getInstance("MD5");
