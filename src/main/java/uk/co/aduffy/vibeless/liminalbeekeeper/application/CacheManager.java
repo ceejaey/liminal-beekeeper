@@ -42,9 +42,7 @@ public class CacheManager {
      * @return {@code true} if the cache file exists, {@code false} otherwise
      */
     public boolean exists(String cacheKey) {
-        File f =  getCacheFile(cacheKey);
-        System.out.println(">>> Reading from cache: " + f.getAbsolutePath());
-
+        File f = getCacheFile(cacheKey);
         return f.exists();
     }
 

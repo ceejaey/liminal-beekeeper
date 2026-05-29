@@ -34,20 +34,11 @@ public class ProjectLister {
 					while ((line = br.readLine()) != null) {
 						responseBody.append(line);
 					}
-//					System.out.println(responseBody);
-					
+
 					JsonElement je = JsonParser.parseString(responseBody.toString());
 					String prettyJsonString = g.toJson(je);
-					
-					
 					System.out.println(prettyJsonString);
-					
 				}
-				
-//				try (InputStreamReader isr = new InputStreamReader(response.getInputStream())) {
-//					ProjectPage page = g.fromJson(isr, ProjectPage.class);
-//					System.out.println(g.toJson(page));
-//				}
 			}
 		} catch (IOException e) {
 			e.printStackTrace();

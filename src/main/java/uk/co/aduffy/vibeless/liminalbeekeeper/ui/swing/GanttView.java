@@ -83,7 +83,6 @@ public class GanttView extends JComponent {
     int stateWidth = 127;
 
     private void relayout() {
-        System.out.println("Laying Out");
         container.removeAll();
         for (ScheduleGroup<Issue> group: this.datedItems) {
             JPanel rowPanel = new JPanel(new FlowLayout(FlowLayout.LEADING, 0,0)) {

@@ -58,8 +58,6 @@ public class GanttPanelRenderer extends JComponent {
 
         try {
 			this.statusPalette = ObjectLoader.load(new File("/Users/aduffy/Development/ADuffy/Projects/vibeless/beekeeper/src/main/resources/status-palette.yaml"), Palette.class);
-			System.out.println("loaded palette: " + this.statusPalette.getColours().keySet());
-		
 		} catch (IOException e) {
 			e.printStackTrace();
 		}

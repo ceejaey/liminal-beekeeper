@@ -107,7 +107,6 @@ public class JiraBoardService {
             if (state != null) {
                 url += "&state=" + state.getFieldName();
             }
-            System.out.println("Fetching: " + url);
             HttpURLConnection response = new HTTPClient(ApplicationProperties.CONFIG.getJira()).getConnection(url);
             if (HttpURLConnection.HTTP_OK == response.getResponseCode()) {
                 StringBuilder responseBody = new StringBuilder();

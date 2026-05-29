@@ -45,7 +45,6 @@ public class IssueService {
 //				IssueBroker.cacheIssue(issueId, responseBody.toString());
 				
 				Issue page = g.fromJson(responseBody.toString(), Issue.class);
-				//System.out.println(g.toJson(page));
 				return page;
 			}
 		}
@@ -72,8 +71,6 @@ public class IssueService {
 
 		// Fall back to API call
 		String url = ApplicationProperties.CONFIG.getJira().getBaseUrl() + "/rest/api/3/issue/" + ticketId + "?expand=changelog";
-		System.out.println("Fetching: " + url);
-
 		HttpURLConnection response = new HTTPClient(ApplicationProperties.CONFIG.getJira()).getConnection(url);
 		if (HttpURLConnection.HTTP_OK == response.getResponseCode()) {
 			Gson g = JiraGson.createBuilder().setPrettyPrinting().create();
@@ -104,7 +101,6 @@ public class IssueService {
 
 	public static Issue fetchIssueHistoryOriginal(String ticketId) throws IOException {
 		String url =  ApplicationProperties.CONFIG.getJira().getBaseUrl() + "/rest/api/3/issue/"+ticketId+"?expand=changelog";
-		System.out.println("Fetching: " + url);
 		HttpURLConnection response = new HTTPClient(ApplicationProperties.CONFIG.getJira()).getConnection(url);
 		if (HttpURLConnection.HTTP_OK == response.getResponseCode()) {
 			Gson g = JiraGson.createBuilder().setPrettyPrinting().create();

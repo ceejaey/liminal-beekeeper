@@ -82,8 +82,6 @@ public class GanttRenderer extends JComponent {
 		
 		try {
 			this.statusPalette = ObjectLoader.load(new File("/Users/aduffy/Development/ADuffy/Projects/vibeless/beekeeper/src/main/resources/status-palette.yaml"), Palette.class);
-			System.out.println("loaded palette: " + this.statusPalette.getColours().keySet());
-		
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
@@ -454,9 +452,6 @@ public class GanttRenderer extends JComponent {
 
                 g2.setColor(new Color(0, 0, 0, 120));
                 g2.drawRect(xOffSet, yOffSet, w, rowHeight);
-
-                // System.out.println("Painting Item: " + item.getTitle() + " at " + xOffSet + " - " + (xOffSet + w) + " with width " + w);
-                
             }
         }
 

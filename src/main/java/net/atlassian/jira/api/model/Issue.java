@@ -120,7 +120,6 @@ public class Issue {
 			this.getFields().getIssuelinks().forEach(l -> {
 				if (l.getInwardIssue() != null) {
 					if (!set.contains(l.getInwardIssue().getKey())) {
-						//System.out.println("	<" + l.getType().getInward() + ": " + l.getInwardIssue().getKey());
 						if ("is blocked by".equals(l.getType().getInward())) {
 							set.add(l.getInwardIssue().getKey());
 						}

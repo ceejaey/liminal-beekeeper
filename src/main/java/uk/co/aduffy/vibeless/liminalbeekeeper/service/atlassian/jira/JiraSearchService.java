@@ -84,8 +84,6 @@ public class JiraSearchService {
 				String line = null;
 				while ((line = br.readLine()) != null) {
 					responseBody.append(line);
-					
-					System.out.println(line);
 				}
 				
 				IssueSearchResults page = g.fromJson(responseBody.toString(), IssueSearchResults.class);
