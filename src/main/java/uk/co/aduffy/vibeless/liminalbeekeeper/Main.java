@@ -33,7 +33,7 @@ public class Main {
         FontAwesomeFonts.ensureLoaded();
 
         // Create the frame
-        JFrame frame = new JFrame("Hello Beekeeper");
+        JFrame frame = new JFrame("Liminal Beekeeper");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         frame.getContentPane().add(new ApplicationView());
