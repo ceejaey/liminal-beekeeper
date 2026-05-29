@@ -135,6 +135,7 @@ public class IssueResultsPanel extends JPanel {
         ganttToolbar.setSprintContext(sprint);
 
         boolean enableMetrics = sprintSearchMode && worklogMetricsEnabled;
+        issueModel.setSprint(sprint);
         issueModel.setWorklogMetricsEnabled(enableMetrics, sprint);
 
         if (!enableMetrics) {

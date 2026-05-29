@@ -7,16 +7,23 @@ import net.atlassian.jira.api.model.IssueDetails;
 import net.atlassian.jira.api.model.IssueStatus;
 import net.atlassian.jira.api.model.Sprint;
 import net.atlassian.jira.api.model.User;
+import java.util.List;
+
+import uk.co.aduffy.vibeless.liminalbeekeeper.application.IssueStatusHistory;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.IssueWorklogMetricsCache;
+import uk.co.aduffy.vibeless.liminalbeekeeper.application.SearchResultManager;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.WorklogMetrics;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.WorklogMetricsCalculator;
 import uk.co.aduffy.vibeless.liminalbeekeeper.application.config.ApplicationProperties;
+import uk.co.aduffy.vibeless.liminalbeekeeper.domain.ScheduledItem;
 import uk.co.aduffy.vibeless.liminalbeekeeper.util.WorklogTimeFormat;
 
 public class IssueTableModel extends GenericModel<Issue> {
 
     private static final long serialVersionUID = 1L;
 
+    static final String COL_CURRENT_STATUS = "Current Status";
+    static final String COL_SPRINT_END_STATUS = "Sprint end status";
     static final String COL_TOTAL_LOGGED = "Total logged";
     static final String COL_SPRINT_LOGGED = "Sprint logged";
     static final String COL_VARIANCE = "Variance";
@@ -60,6 +67,7 @@ public class IssueTableModel extends GenericModel<Issue> {
         if (worklogMetricsEnabled) {
             metricsCache.setSprint(sprint);
         }
+        fireTableDataChanged();
     }
 
     public boolean isWorklogMetricsEnabled() {
@@ -93,10 +101,11 @@ public class IssueTableModel extends GenericModel<Issue> {
             IssueDetails fields = issue.getFields();
             return fields != null ? fields.getSummary() : null;
         });
-        addColumn("Status", IssueStatus.class, issue -> {
+        addColumn(COL_CURRENT_STATUS, IssueStatus.class, issue -> {
             IssueDetails fields = issue.getFields();
             return fields != null ? fields.getStatus() : null;
         });
+        addColumn(COL_SPRINT_END_STATUS, String.class, this::sprintEndStatusFor);
         addColumn("Assignee", User.class, issue -> {
             IssueDetails fields = issue.getFields();
             return fields != null ? fields.getAssignee() : null;
@@ -118,6 +127,18 @@ public class IssueTableModel extends GenericModel<Issue> {
         removeColumn(COL_VARIANCE);
         removeColumn(COL_SPRINT_LOGGED);
         removeColumn(COL_TOTAL_LOGGED);
+    }
+
+    private String sprintEndStatusFor(Issue issue) {
+        if (sprint == null || sprint.getEndDate() == null || sprint.getStartDate() == null) {
+            return "—";
+        }
+        List<ScheduledItem> history = SearchResultManager.getInstance().getHistoryFor(issue);
+        String status = IssueStatusHistory.statusAtSprintEnd(history, sprint);
+        if (status == null || status.isBlank()) {
+            return "—";
+        }
+        return status;
     }
 
     private String storyPointsFor(Issue issue) {
