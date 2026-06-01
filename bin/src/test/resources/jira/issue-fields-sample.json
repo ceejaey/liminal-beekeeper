@@ -1,0 +1,76 @@
+{
+  "summary": "Sample issue",
+  "created": "2024-01-15T10:00:00.000+0000",
+  "updated": "2024-02-01T12:30:00.000+0000",
+  "timespent": 7200,
+  "timetracking": {
+    "originalEstimate": "2d",
+    "remainingEstimate": "1d",
+    "timeSpent": "2h"
+  },
+  "assignee": {
+    "accountId": "abc123",
+    "displayName": "Alex Dev",
+    "active": true
+  },
+  "reporter": {
+    "accountId": "rep456",
+    "displayName": "Reporter User"
+  },
+  "priority": {
+    "id": "3",
+    "name": "Major"
+  },
+  "status": {
+    "id": "10001",
+    "name": "In Progress",
+    "statusCategory": {
+      "id": 4,
+      "key": "indeterminate",
+      "name": "In Progress"
+    }
+  },
+  "parent": {
+    "id": "10010",
+    "key": "SB-100",
+    "fields": {
+      "summary": "Parent epic task"
+    }
+  },
+  "subtasks": [
+    {
+      "id": "10011",
+      "key": "SB-101"
+    }
+  ],
+  "description": {
+    "type": "doc",
+    "version": 1,
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Line one of description"
+          }
+        ]
+      }
+    ]
+  },
+  "customfield_10014": {
+    "id": "10010",
+    "key": "SB-100",
+    "fields": {
+      "summary": "Epic title"
+    }
+  },
+  "customfield_10016": 3,
+  "customfield_10020": [
+    {
+      "id": 37,
+      "name": "Sprint 1",
+      "state": "closed"
+    }
+  ]
+}

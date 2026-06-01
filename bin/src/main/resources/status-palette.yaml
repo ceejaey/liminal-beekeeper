@@ -1,0 +1,6 @@
+colours: 
+  Impeded: "#ff0000"
+  To Do: "#0B39C0"
+  In Progress: "#D7DAE0"
+  Functional: "#E8C547"
+  Done: "#137748"
